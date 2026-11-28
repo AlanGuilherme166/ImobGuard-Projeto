@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarto 204 – Monitor de aparelhos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Quarto 204</h1>
+    <p>Monitoramento dos aparelhos do quarto</p>
+  </div>
+  <div class="clock" aria-live="off">
+    <span id="day">Dia 1</span>
+    <strong id="time">08:00</strong>
+    <span id="climaTxt" class="wx"></span>
+    <div class="bar"><i id="dayBar"></i></div>
+  </div>
+  <div class="ctrl">
+    <button id="pp" type="button">Pausar</button>
+    <label>Velocidade
+      <select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select>
+    </label>
+    <label>Clima
+      <select id="climaSel">
+        <option value="auto">Automático</option><option value="limpo">Céu limpo</option>
+        <option value="parcial">Parcialmente nublado</option><option value="nublado">Nublado</option>
+        <option value="chuva">Chuva</option><option value="tempestade">Tempestade</option>
+      </select>
+    </label>
+    <button id="curt" type="button" aria-pressed="false">Fechar cortina</button>
+    <button id="openRep" type="button" class="main">Gerar relatório</button>
+  </div>
+</header>
+
+<main>
+  <section class="room" aria-label="Quarto">
+    <svg id="scene" viewBox="0 0 640 380" role="img" aria-label="Quarto de hotel com cama, ar-condicionado, frigobar, TV, cafeteira e secador">
+      <defs>
+        <linearGradient id="gWall" x2="0" y2="1"><stop offset="0" stop-color="#55627c"/><stop offset="1" stop-color="#2f3949"/></linearGradient>
+        <linearGradient id="gSky" x2="0" y2="1"><stop offset="0" stop-color="#6fb1e0"/><stop offset="1" stop-color="#d4ebf6"/></linearGradient>
+        <linearGradient id="gMetal" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fb"/><stop offset="1" stop-color="#b9bfc9"/></linearGradient>
+        <linearGradient id="gDark" x2="0" y2="1"><stop offset="0" stop-color="#2e333b"/><stop offset="1" stop-color="#12151a"/></linearGradient>
+        <linearGradient id="gWood" x2="0" y2="1"><stop offset="0" stop-color="#926a4b"/><stop offset="1" stop-color="#5a3e2e"/></linearGradient>
+        <linearGradient id="gDuv" x2="0" y2="1"><stop offset="0" stop-color="#fbf7ee"/><stop offset="1" stop-color="#cdc6b4"/></linearGradient>
+        <linearGradient id="gScr" x2="1" y2="1"><stop offset="0" stop-color="#8fd0dc"/><stop offset="1" stop-color="#3f7fa3"/></linearGradient>
+        <linearGradient id="gShaft" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gFloor" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gTv"><stop offset="0" stop-color="#8fd0dc" stop-opacity=".8"/><stop offset="1" stop-color="#8fd0dc" stop-opacity="0"/></radialGradient>
+        <pattern id="plank" width="120" height="30" patternUnits="userSpaceOnUse"><rect width="120" height="30" fill="#76563f"/><rect y="15" width="60" height="15" fill="#8a6a52" opacity=".5"/><path d="M0 15H120M40 0V15M90 15V30M0 0H120" stroke="#4a3322" stroke-width="1.2"/></pattern>
+        <pattern id="stripe" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="11" height="10" fill="#fff" opacity=".045"/></pattern>
+        <pattern id="fold" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#000" opacity=".2"/></pattern>
+        <filter id="bl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+      
+        <linearGradient id="gOak" x2="0" y2="1"><stop offset="0" stop-color="#a97b56"/><stop offset="1" stop-color="#6b4a33"/></linearGradient>
+        <linearGradient id="gOakTop" x2="0" y2="1"><stop offset="0" stop-color="#c79b72"/><stop offset="1" stop-color="#9a6f4b"/></linearGradient>
+        <linearGradient id="gHead" x2="0" y2="1"><stop offset="0" stop-color="#7d6a62"/><stop offset="1" stop-color="#4b3e39"/></linearGradient>
+        <linearGradient id="gThrow" x2="0" y2="1"><stop offset="0" stop-color="#a23d4b"/><stop offset="1" stop-color="#6e2230"/></linearGradient>
+        <linearGradient id="gChrome" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9aa1ad"/><stop offset="1" stop-color="#e8ecf2"/></linearGradient>
+        <linearGradient id="gRed" x2="0" y2="1"><stop offset="0" stop-color="#e09a82"/><stop offset="1" stop-color="#9a4636"/></linearGradient>
+        <linearGradient id="gCurt" x2="0" y2="1"><stop offset="0" stop-color="#9a5663"/><stop offset="1" stop-color="#5a2e39"/></linearGradient>
+        <linearGradient id="pleat" gradientUnits="userSpaceOnUse" x1="0" x2="13" spreadMethod="repeat"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+        <linearGradient id="gSideL" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+        <pattern id="grain" width="70" height="7" patternUnits="userSpaceOnUse"><path d="M0 2q18-2 35 0t35 0M0 5.5q22 2 40 0t30 0" stroke="#2a1a10" stroke-opacity=".22" fill="none"/></pattern>
+        <pattern id="tuft" x="142" y="138" width="24" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L12 10L24 0M0 20L12 10L24 20" stroke="#000" stroke-opacity=".3" fill="none"/><circle cx="12" cy="10" r="1.8" fill="#c9a86a"/></pattern>
+        <pattern id="stripeT" width="10" height="8" patternUnits="userSpaceOnUse"><rect y="3" width="10" height="1.6" fill="#e2c890" opacity=".75"/></pattern>
+        <clipPath id="tvClip"><rect x="448" y="56" width="134" height="72" rx="2"/></clipPath>
+      </defs>
+
+      <rect width="640" height="290" fill="url(#gWall)"/>
+      <rect width="640" height="290" fill="url(#stripe)"/>
+      <rect y="284" width="640" height="9" fill="#d9d1bf"/><rect y="284" width="640" height="2" fill="#fff" opacity=".4"/>
+      <rect y="290" width="640" height="90" fill="url(#plank)"/>
+      <rect y="293" width="640" height="10" fill="#000" opacity=".25" filter="url(#bl)"/>
+      <rect y="290" width="640" height="90" fill="url(#gFloor)"/>
+      <rect x="120" y="318" width="320" height="44" rx="4" fill="#8a5a4a"/>
+      <rect x="128" y="323" width="304" height="34" rx="2" fill="none" stroke="#d8b98a" stroke-width="2" stroke-dasharray="10 4"/>
+
+      <rect x="279" y="24" width="122" height="102" rx="3" fill="#e9e3d5"/>
+      <rect x="287" y="32" width="106" height="86" fill="url(#gSky)"/>
+      <g style="opacity:var(--dk,0)"><rect x="287" y="32" width="106" height="86" fill="#0a1230"/><circle cx="368" cy="50" r="8" fill="#f4f1dc"/><circle cx="364" cy="48" r="7" fill="#0a1230"/><circle cx="305" cy="46" r="1.2" fill="#fff"/><circle cx="330" cy="62" r="1" fill="#fff"/><circle cx="352" cy="78" r="1.2" fill="#fff"/></g>
+      <path d="M287 100 l22-14 20 10 24-16 30 14v24h-96z" fill="#2f5d4a" opacity=".55"/>
+      <path d="M340 32v86M287 75h106" stroke="#e9e3d5" stroke-width="4"/>
+      <rect x="272" y="126" width="136" height="6" rx="2" fill="#f2ecde"/>
+      <rect x="262" y="20" width="156" height="4" rx="2" fill="#2a2118"/>
+      <circle cx="260" cy="22" r="4" fill="#c9a24f"/><circle cx="420" cy="22" r="4" fill="#c9a24f"/>
+      <g id="curtL" class="curt"><g class="sw"><rect x="264" y="24" width="78" height="114" rx="3" fill="url(#gCurt)"/><rect x="264" y="24" width="78" height="114" fill="url(#pleat)"/><rect x="264" y="24" width="78" height="6" fill="#000" opacity=".2"/><rect x="264" y="132" width="78" height="6" fill="#000" opacity=".22"/></g></g>
+      <g id="curtR" class="curt"><g class="sw"><rect x="338" y="24" width="78" height="114" rx="3" fill="url(#gCurt)"/><rect x="338" y="24" width="78" height="114" fill="url(#pleat)"/><rect x="338" y="24" width="78" height="6" fill="#000" opacity=".2"/><rect x="338" y="132" width="78" height="6" fill="#000" opacity=".22"/></g></g>
+      <polygon points="300,126 394,126 500,330 240,330" fill="url(#gShaft)" style="opacity:calc((1 - var(--dk,0))*.55)"/>
+
+      <rect x="150" y="56" width="100" height="64" rx="2" fill="#241b13"/><rect x="156" y="62" width="88" height="52" fill="#e8d7b4"/>
+      <path d="M156 114l24-30 16 16 18-26 30 40z" fill="#5d7a6a"/><circle cx="224" cy="78" r="6" fill="#d9a441"/>
+
+      <ellipse cx="265" cy="311" rx="146" ry="9" fill="#000" opacity=".4" filter="url(#bl)"/>
+      <g id="bed">
+        <rect x="134" y="130" width="262" height="96" rx="10" fill="url(#gOak)"/>
+        <rect x="142" y="138" width="246" height="84" rx="7" fill="url(#gHead)"/>
+        <rect x="142" y="138" width="246" height="84" rx="7" fill="url(#tuft)"/>
+        <rect x="142" y="138" width="246" height="84" rx="7" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+        <rect x="140" y="204" width="250" height="100" rx="9" fill="url(#gDuv)"/>
+        <path d="M140 213a9 9 0 0 1 9-9h232a9 9 0 0 1 9 9v17q-125 16-250 0z" fill="#fff" opacity=".93"/>
+        <path d="M140 230q125 16 250 0" stroke="#000" stroke-opacity=".18" stroke-width="2.5" fill="none"/>
+        <path d="M185 238q-3 30 2 62M232 240q3 30-1 60M280 241q-2 30 2 59M330 240q3 30-1 60" stroke="#000" stroke-opacity=".08" stroke-width="2" fill="none"/>
+        <path d="M150 250q30 8 55 2t60 6 70-4 50 2" stroke="#fff" stroke-opacity=".5" fill="none"/>
+        <rect x="140" y="262" width="250" height="26" fill="url(#gThrow)"/><rect x="140" y="262" width="250" height="26" fill="url(#stripeT)"/>
+        <rect x="140" y="262" width="250" height="3" fill="#fff" opacity=".22"/><rect x="140" y="285" width="250" height="3" fill="#000" opacity=".28"/>
+        <path d="M141 291h248" stroke="#e2c890" stroke-width="5" stroke-dasharray="1.5 2.5" opacity=".7"/>
+        <path d="M156 216q-8-26 14-30 40-6 80 0 22 4 12 30q-52 6-106 0z" fill="url(#gDuv)"/>
+        <path d="M280 216q-10-26 12-30 40-6 78 0 22 4 14 30q-52 6-104 0z" fill="url(#gDuv)"/>
+        <path d="M205 190q-4 12 1 24M326 190q-4 12 1 24M158 214q50 7 104 0M282 214q50 7 102 0" stroke="#000" stroke-opacity=".15" fill="none"/>
+        <rect x="146" y="300" width="238" height="9" rx="2" fill="#3a2a1f"/>
+        <path d="M150 309l2 6h6l-1-6zM374 309l-1 6h6l2-6z" fill="#2a1d14"/>
+      </g>
+
+      <ellipse cx="515" cy="306" rx="116" ry="7" fill="#000" opacity=".38" filter="url(#bl)"/>
+      <g id="dresser">
+        <path d="M419 299l3 15h7l-1-15zM601 299l-1 15h7l3-15z" fill="#4a3322"/>
+        <rect x="410" y="194" width="210" height="106" rx="2" fill="url(#gOak)"/>
+        <rect x="410" y="194" width="210" height="106" fill="url(#grain)"/>
+        <rect x="406" y="186" width="218" height="9" rx="2" fill="url(#gOakTop)"/>
+        <rect x="406" y="186" width="218" height="2" rx="1" fill="#fff" opacity=".35"/><rect x="406" y="193" width="218" height="2" fill="#000" opacity=".3"/>
+        <g fill="none" stroke="#2a1a10" stroke-opacity=".5" stroke-width="1.5"><rect x="416" y="201" width="98" height="34" rx="2"/><rect x="516" y="201" width="98" height="34" rx="2"/><rect x="416" y="241" width="198" height="52" rx="2"/></g>
+        <g fill="none" stroke="#fff" stroke-opacity=".18"><rect x="420" y="205" width="90" height="26"/><rect x="520" y="205" width="90" height="26"/><rect x="420" y="245" width="190" height="44"/></g>
+        <rect x="453" y="217" width="24" height="4" rx="2" fill="url(#gChrome)"/><rect x="553" y="217" width="24" height="4" rx="2" fill="url(#gChrome)"/><rect x="505" y="263" width="40" height="4" rx="2" fill="url(#gChrome)"/>
+        <path d="M453 222h24M553 222h24M505 268h40" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+      </g>
+
+      <ellipse cx="604" cy="190" rx="9" ry="2" fill="#000" opacity=".3"/>
+      <rect x="602" y="174" width="4" height="6" fill="#c9a24f"/>
+      <path d="M597 190q-6-6-1-13h16q5 7-1 13z" fill="#c9a24f"/><path d="M597 190q-6-6-1-13h16q5 7-1 13z" fill="url(#gSideL)"/>
+      <path d="M590 178l6-26h16l6 26z" fill="#f1e2bf"/>
+      <path d="M596 152l-3 26M604 152v26M612 152l3 26" stroke="#000" stroke-opacity=".09"/>
+
+      <g class="app" data-id="ac"><title>Ar-condicionado</title>
+        <rect class="sh" x="46" y="70" width="120" height="6"/>
+        <rect class="body" x="40" y="30" width="132" height="36" rx="8"/>
+        <rect x="46" y="33" width="120" height="3" rx="1.5" fill="#fff" opacity=".8"/>
+        <rect x="52" y="40" width="42" height="3" rx="1.5" fill="#9aa1ad"/>
+        <path d="M52 47h70M52 51h70" stroke="#000" stroke-opacity=".1"/>
+        <rect class="slot" x="48" y="58" width="116" height="5" rx="2.5"/>
+        <path class="flap" d="M50 60h112l-2 7q-54 5-108 0z" fill="#e8ebf0" stroke="#000" stroke-opacity=".2" stroke-width=".6"/>
+        <rect x="136" y="40" width="26" height="11" rx="2" fill="#10161e"/><text x="140" y="49" font-size="8" fill="#7fe0c0" font-family="monospace">22°</text>
+        <circle class="led" cx="128" cy="45" r="2.6"/>
+        <g class="air" fill="none" stroke="#bfe6ff" stroke-width="1.3" stroke-linecap="round"><path d="M64 72q6 10 0 20t0 20"/><path d="M92 72q6 10 0 20t0 20"/><path d="M120 72q6 10 0 20t0 20"/><path d="M148 72q6 10 0 20t0 20"/></g>
+        <path class="crack" d="M96 30l10 14-8 7 12 15"/></g>
+
+      <g class="app" data-id="fridge"><title>Frigobar</title>
+        <ellipse class="sh" cx="80" cy="314" rx="48" ry="5"/>
+        <rect x="46" y="312" width="8" height="4" rx="1" fill="#1b1f26"/><rect x="106" y="312" width="8" height="4" rx="1" fill="#1b1f26"/>
+        <rect class="body" x="40" y="228" width="80" height="84" rx="5"/>
+        <rect x="44" y="232" width="72" height="22" rx="3" fill="url(#gSideL)"/>
+        <rect x="44" y="263" width="72" height="46" rx="3" fill="url(#gSideL)" opacity=".6"/>
+        <rect class="slot" x="40" y="257" width="80" height="3"/>
+        <rect class="handle" x="108" y="236" width="4" height="14" rx="2"/><rect class="handle" x="108" y="266" width="4" height="30" rx="2"/>
+        <circle class="led" cx="52" cy="240" r="3.5"/>
+        <circle cx="64" cy="240" r="3.2" fill="#c9ced7" stroke="#000" stroke-opacity=".35"/><path d="M64 240l1.8-1.8" stroke="#333"/>
+        <rect x="48" y="248" width="16" height="3" rx="1" fill="#1d2430" opacity=".6"/>
+        <path class="crack" d="M62 228l10 22-8 8 12 24"/></g>
+
+      <g class="app" data-id="tv"><title>TV</title>
+        <ellipse class="tvg" cx="515" cy="94" rx="150" ry="90" fill="url(#gTv)"/>
+        <rect class="sh" x="446" y="142" width="138" height="6"/>
+        <rect class="body" x="440" y="48" width="150" height="92" rx="5"/>
+        <rect x="440" y="48" width="150" height="92" rx="5" fill="none" stroke="#fff" stroke-opacity=".12"/>
+        <rect class="screen" x="448" y="56" width="134" height="72" rx="2"/>
+        <g class="prog" clip-path="url(#tvClip)"><g class="pan"><rect x="440" y="50" width="150" height="80" fill="#7db4df"/><circle cx="540" cy="80" r="9" fill="#ffe3a0"/><path d="M440 128V104q24-22 52-8t46-12 52 10v34z" fill="#3b7a5d"/><path d="M440 128V114q30-14 60-4t90-4v22z" fill="#255a45"/></g></g>
+        <polygon points="448,56 500,56 470,128 448,128" fill="#fff" opacity=".08"/>
+        <rect x="502" y="130" width="26" height="4" rx="2" fill="#555"/>
+        <circle class="led" cx="585" cy="134" r="3"/>
+        <path class="crack" d="M500 56l16 30-12 10 20 32"/></g>
+
+      <g class="app" data-id="coffee"><title>Cafeteira</title>
+        <ellipse class="sh" cx="443" cy="192" rx="24" ry="3"/>
+        <rect class="body" x="425" y="152" width="36" height="38" rx="4"/>
+        <rect x="452" y="156" width="6" height="22" rx="2" fill="#7fb9d6" opacity=".5"/>
+        <rect x="433" y="160" width="14" height="5" rx="2" fill="#0d1014"/>
+        <path class="slot" d="M432 168h16l-1 21h-14z"/>
+        <path class="lvl" d="M433 178h14l-.6 11h-12.8z" fill="#5a3320"/>
+        <path d="M432 172q-5 0-5 6t5 6" stroke="#222" stroke-width="2" fill="none"/>
+        <circle class="dr" cx="440" cy="166" r="1.2" fill="#6b3f26"/>
+        <path class="steam" d="M440 164q-3-6 0-10t0-9" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <circle class="led" cx="455" cy="184" r="2.5"/>
+        <path class="crack" d="M432 152l8 14-6 8 8 16"/></g>
+
+      <g class="app" data-id="dryer"><title>Secador de cabelo</title>
+        <ellipse class="sh" cx="545" cy="192" rx="28" ry="3"/>
+        <path d="M543 190q-6 3-2 5t14 1 22-3" stroke="#1c1c1f" stroke-width="1.8" fill="none"/>
+        <rect class="body" x="522" y="164" width="44" height="20" rx="9"/>
+        <rect x="564" y="166" width="10" height="16" rx="2" fill="#2a2a2e"/>
+        <rect x="522" y="168" width="6" height="12" rx="3" fill="#2a2a2e" opacity=".7"/><path d="M523 171h4M523 174h4M523 177h4" stroke="#8a8a90" stroke-width=".7"/>
+        <rect x="530" y="166" width="30" height="3" rx="1.5" fill="#fff" opacity=".25"/>
+        <path class="handle" d="M538 183h14l-3 9h-8z"/>
+        <rect x="545" y="170" width="8" height="3" rx="1.5" fill="#f3d9cf" opacity=".8"/>
+        <circle class="led" cx="560" cy="175" r="2.5"/>
+        <path class="crack" d="M534 164l6 10-5 6 6 8"/></g>
+
+      <rect id="shade" width="640" height="290" fill="#1a1020" pointer-events="none"/>
+      <rect width="640" height="380" fill="#050a1c" style="opacity:calc(var(--dk,0)*.55)" pointer-events="none"/>
+      <ellipse cx="604" cy="168" rx="120" ry="100" fill="url(#gGlow)" style="opacity:var(--dk,0)" pointer-events="none"/>
+    </svg>
+    <p class="hint">O quarto mostra o que acontece de verdade. O painel mostra o que os sensores já registraram. A luz acompanha o horário simulado.</p>
+  </section>
+
+  <section class="side" aria-label="Aparelhos">
+    <h2>Aparelhos</h2>
+    <div id="cards"></div>
+  </section>
+</main>
+
+<section class="window active" id="winAl" aria-label="Janela de alertas">
+  <div class="titlebar"><span></span><span class="ttl">Alertas – Quarto 204</span>
+    <button type="button" class="wb" data-w="min" aria-label="Minimizar">&#8212;</button>
+    <button type="button" class="wb" data-w="max" aria-label="Maximizar">&#9633;</button>
+    <button type="button" class="wb x" data-w="close" aria-label="Fechar">&#10005;</button></div>
+  <div class="wbody"><ul id="alerts"></ul></div>
+  <div class="stat"><span id="alCount">0 alertas</span><button type="button" id="clearAl">Limpar</button></div>
+</section>
+
+<section class="window" id="winEv" aria-label="Janela do simulador de eventos">
+  <div class="titlebar"><span></span><span class="ttl">Simulador de eventos</span>
+    <button type="button" class="wb" data-w="min" aria-label="Minimizar">&#8212;</button>
+    <button type="button" class="wb" data-w="max" aria-label="Maximizar">&#9633;</button>
+    <button type="button" class="wb x" data-w="close" aria-label="Fechar">&#10005;</button></div>
+  <div class="wbody">
+    <button id="rnd" type="button" class="main wide">Provocar evento aleatório</button>
+    <div id="sim"></div>
+  </div>
+  <div class="stat"><span>Os sensores detectam o evento na próxima leitura.</span></div>
+</section>
+
+<nav class="taskbar" aria-label="Barra de tarefas">
+  <button type="button" class="tbb" data-tb="al">Alertas<span id="badge" class="badge" hidden>0</span></button>
+  <button type="button" class="tbb" data-tb="ev">Eventos</button>
+  <span class="tbClock" id="tbClock">08:00</span>
+</nav>
+
+<dialog id="rep">
+  <header>
+    <h2>Relatório de ocorrências</h2>
+    <label>Período
+      <select id="repDay"></select>
+    </label>
+  </header>
+  <div id="repBody"></div>
+  <footer>
+    <button id="csv" type="button">Baixar CSV</button>
+    <button id="print" type="button">Imprimir</button>
+    <button id="close" type="button" class="main">Fechar</button>
+  </footer>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
