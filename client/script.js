@@ -759,7 +759,9 @@ function sky() {
   }
 
   // luz do quarto acompanha o céu (e fica mais sombria com nuvens e chuva)
-  $('scene').style.setProperty('--dk', clamp(1 - luz * (1 - .35 * cl - .2 * rn)).toFixed(3));
+  const dk = clamp(1 - luz * (1 - .35 * cl - .2 * rn)).toFixed(3);
+  $('scene').style.setProperty('--dk', dk);
+  $('scene').parentElement.style.setProperty('--dk', dk); // camada de luz sobre a cena
 
   const icone = clima.estado === 'limpo' && luz < .1 ? '🌙' : CLIMAS[clima.estado].icone;
   const txt = `${icone} ${CLIMAS[clima.estado].nome}`;

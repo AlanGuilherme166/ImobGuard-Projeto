@@ -564,3 +564,94 @@ button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weig
 #alerts{display:block;max-height:none;overflow:visible}
 #alerts li{display:block;padding:0;background:none;border-left:0}
 .homegrid .room{min-width:0}
+
+/* =====================================================================
+   REALISMO v2 — materiais, volume e iluminação da cena
+   (só CSS: recolore os gradientes do SVG, suaviza dobras com blur,
+   projeta sombras e sobrepõe camadas de luz/sombra)
+   ===================================================================== */
+.room{--dk:0}
+
+/* ---- paleta: madeira, couro, tecido ---- */
+#gWall stop:first-child{stop-color:#8d826a}#gWall stop:last-child{stop-color:#4a4132}
+#stripe rect{fill:#1d150e;opacity:.12}
+#gOak stop:first-child{stop-color:#b98550}#gOak stop:last-child{stop-color:#5c3a20}
+#gOakTop stop:first-child{stop-color:#dcad78}#gOakTop stop:last-child{stop-color:#a4733f}
+#gHead stop:first-child{stop-color:#6e5246}#gHead stop:last-child{stop-color:#33231e}
+#gDuv stop:first-child{stop-color:#fffbf1}#gDuv stop:last-child{stop-color:#d6ccb3}
+#gThrow stop:first-child{stop-color:#932f3c}#gThrow stop:last-child{stop-color:#561520}
+#gCurt stop:first-child{stop-color:#a8505f}#gCurt stop:last-child{stop-color:#592230}
+#pleat stop:first-child,#pleat stop:last-child{stop-opacity:.5}
+#pleat stop:nth-child(2){stop-opacity:.2}
+#gMetal stop:first-child{stop-color:#ffffff}#gMetal stop:last-child{stop-color:#a7aeba}
+#gDark stop:first-child{stop-color:#3b4049}#gDark stop:last-child{stop-color:#0c0e12}
+#gSky stop:first-child{stop-color:#79b8e8}#gSky stop:last-child{stop-color:#e8f4fb}
+#grain path{stroke-opacity:.42}
+#tuft path{stroke-opacity:.6}
+#tuft circle{fill:#e6bd62}
+#plank rect:first-child{fill:#8a6240}#plank rect:nth-child(2){fill:#a37b55;opacity:.6}
+#plank path{stroke:#2f1d10;stroke-opacity:.8}
+
+/* ---- tapete ---- */
+#scene rect[fill="#8a5a4a"]{fill:#7e3234;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#scene rect[stroke="#d8b98a"]{stroke:#dcc59a}
+
+/* ---- janela e moldura ---- */
+#scene rect[fill="#e9e3d5"]{filter:drop-shadow(2px 3px 3px rgba(0,0,0,.45))}
+#scene rect[fill="#f2ecde"]{filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+#scene rect[fill="#2a2118"]{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.curt .sw rect:first-child{filter:drop-shadow(5px 2px 4px rgba(0,0,0,.4))}
+
+/* ---- cama: volume com sombras suaves e dobras difusas ---- */
+#bed{filter:drop-shadow(10px 6px 7px rgba(0,0,0,.42)) drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#scene rect[fill="url(#gOak)"][x="134"]{rx:12px}
+#scene rect[fill="url(#gHead)"],#scene rect[fill="url(#tuft)"]{rx:9px}
+#scene rect[fill="url(#gDuv)"]{rx:14px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.38))}
+#scene rect[fill="url(#gThrow)"]{filter:drop-shadow(0 -2px 3px rgba(0,0,0,.35))}
+#scene path[d^="M185 238"]{stroke:#4a3a28;stroke-opacity:.22;stroke-width:4;filter:blur(1.6px)}
+#scene path[d^="M150 250"]{stroke:#fff;stroke-opacity:.8;stroke-width:5;filter:blur(2.6px)}
+#scene path[d^="M140 230"]{stroke-opacity:.3;stroke-width:4;filter:blur(1.6px)}
+#scene path[d^="M205 190"]{stroke:#5a4630;stroke-opacity:.3;stroke-width:2.4;filter:blur(1px)}
+#scene path[d^="M156 216"],#scene path[d^="M280 216"]{stroke:#8a7650;stroke-opacity:.45;stroke-width:1;
+  filter:drop-shadow(0 3px 2.5px rgba(0,0,0,.45)) brightness(1.03)}
+/* travesseiros mais fofos */
+#scene path[d^="M156 216"]{d:path("M153 218C146 200 151 187 168 185C200 180 238 180 259 186C274 190 271 206 265 219C240 225 190 225 153 218Z")}
+#scene path[d^="M280 216"]{d:path("M277 218C270 200 275 187 292 185C324 180 362 180 383 186C398 190 395 206 389 219C364 225 314 225 277 218Z")}
+#scene rect[fill="#3a2a1f"]{filter:blur(.5px)}
+
+/* ---- cômoda: tampo chanfrado, gavetas com relevo, puxadores cromados ---- */
+#dresser{filter:drop-shadow(9px 5px 6px rgba(0,0,0,.45)) drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#scene rect[fill="url(#gOakTop)"]{filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}
+#scene rect[fill="#fff"][height="2"][opacity=".35"]{opacity:.7}
+#dresser g[stroke="#2a1a10"]{stroke-opacity:.75;stroke-width:1.8}
+#dresser g[stroke="#fff"]{stroke-opacity:.3}
+#scene rect[fill="url(#gChrome)"]{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.6))}
+
+/* ---- abajur: luz quente ---- */
+#scene path[fill="#f1e2bf"]{fill:#f6e3b4;filter:drop-shadow(0 0 9px rgba(255,200,110,.75)) brightness(1.1)}
+#scene path[fill="#c9a24f"]{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.45))}
+
+/* ---- aparelhos: sombras projetadas na parede/móvel (luz vem da esquerda) ---- */
+.app:not(.s-broken)[data-id=ac] .body{filter:drop-shadow(4px 6px 4px rgba(0,0,0,.45))}
+.app:not(.s-broken)[data-id=tv] .body{filter:drop-shadow(6px 8px 6px rgba(0,0,0,.5))}
+.app:not(.s-broken)[data-id=fridge] .body{filter:drop-shadow(7px 3px 5px rgba(0,0,0,.45))}
+.app:not(.s-broken)[data-id=coffee] .body{filter:drop-shadow(4px 3px 3px rgba(0,0,0,.5))}
+.app:not(.s-broken)[data-id=dryer] .body{filter:drop-shadow(3px 3px 3px rgba(0,0,0,.45))}
+[data-id=ac] .body,[data-id=fridge] .body{rx:7px}
+[data-id=tv] .body{rx:3px;stroke:#000;stroke-opacity:.6}
+[data-id=dryer] .body{fill:url(#gRed)}
+.app .sh{opacity:.5}
+.app:not(.s-stolen) polygon[fill="#fff"]{opacity:.16}   /* reflexo na tela */
+.s-ok[data-id=tv] .screen,.s-warn[data-id=tv] .screen{filter:brightness(1.08) saturate(1.1)}
+.s-ok[data-id=tv] .prog{filter:saturate(1.1)}
+
+/* ---- gradação de cor geral ---- */
+.room svg{filter:saturate(1.12) contrast(1.06)}
+
+/* ---- camadas de sombra (multiplicam) e de luz (clareiam) ---- */
+.room .hint{position:static}
+.room .hint::before,.room .hint::after{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:640/380;
+  border-radius:12px;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat}
+.room .hint::before{z-index:1;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='380' viewBox='0 0 640 380' preserveAspectRatio='none'%3E %3Cdefs%3E %3Cfilter id='b3' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E %3Cfilter id='b8' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E %3ClinearGradient id='dvx'%3E%3Cstop offset='0' stop-color='%23241830' stop-opacity='.1'/%3E%3Cstop offset='.3' stop-color='%23241830' stop-opacity='0'/%3E%3Cstop offset='.62' stop-color='%23241830' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23241830' stop-opacity='.24'/%3E%3C/linearGradient%3E %3ClinearGradient id='dvy' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23241830' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23241830' stop-opacity='.22'/%3E%3C/linearGradient%3E %3ClinearGradient id='hb' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.3'/%3E%3C/linearGradient%3E %3ClinearGradient id='top' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23140c18' stop-opacity='.42'/%3E%3Cstop offset='1' stop-color='%23140c18' stop-opacity='0'/%3E%3C/linearGradient%3E %3ClinearGradient id='drx'%3E%3Cstop offset='0' stop-color='%23200f08' stop-opacity='.05'/%3E%3Cstop offset='1' stop-color='%23200f08' stop-opacity='.4'/%3E%3C/linearGradient%3E %3CradialGradient id='vg' cx='.5' cy='.45' r='.75'%3E%3Cstop offset='.55' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.36'/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect width='640' height='110' fill='url(%23top)'/%3E %3Crect x='140' y='224' width='250' height='84' rx='10' fill='url(%23dvx)'/%3E %3Crect x='140' y='224' width='250' height='84' rx='10' fill='url(%23dvy)'/%3E %3Crect x='142' y='138' width='246' height='46' rx='7' fill='url(%23hb)'/%3E %3Cellipse cx='272' cy='206' rx='6' ry='14' fill='%2315091a' opacity='.3' filter='url(%23b3)'/%3E %3Cellipse cx='136' cy='222' rx='6' ry='60' fill='%23000' opacity='.35' filter='url(%23b3)'/%3E %3Crect x='410' y='194' width='210' height='106' fill='url(%23drx)'/%3E %3Crect x='412' y='292' width='206' height='10' fill='%23000' opacity='.35' filter='url(%23b3)'/%3E %3Cellipse cx='400' cy='248' rx='9' ry='54' fill='%23000' opacity='.4' filter='url(%23b8)'/%3E %3Crect x='0' y='284' width='640' height='16' fill='%23000' opacity='.3' filter='url(%23b3)'/%3E %3Cellipse cx='268' cy='312' rx='150' ry='11' fill='%23000' opacity='.55' filter='url(%23b8)'/%3E %3Crect width='640' height='380' fill='url(%23vg)'/%3E%3C/svg%3E")}
+.room .hint::after{z-index:2;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='380' viewBox='0 0 640 380' preserveAspectRatio='none'%3E %3Cdefs%3E %3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.8'/%3E%3C/filter%3E %3Cfilter id='bb' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='9'/%3E%3C/filter%3E %3CradialGradient id='w'%3E%3Cstop offset='0' stop-color='%23ffe6b0' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23ffd08a' stop-opacity='0'/%3E%3C/radialGradient%3E %3ClinearGradient id='f' x2='.4' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe0a2' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23ffc070' stop-opacity='.25'/%3E%3C/linearGradient%3E %3ClinearGradient id='fl' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd9a0' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23ffc070' stop-opacity='.5'/%3E%3C/linearGradient%3E %3C/defs%3E %3Cellipse cx='340' cy='72' rx='190' ry='120' fill='url(%23w)'/%3E %3Cg filter='url(%23b)' fill='url(%23f)'%3E %3Cg transform='translate(12 80) skewY(8)'%3E %3Crect x='0' y='0' width='50' height='48'/%3E%3Crect x='56' y='0' width='50' height='48'/%3E %3Crect x='0' y='54' width='50' height='48'/%3E%3Crect x='56' y='54' width='50' height='48'/%3E %3Crect x='0' y='108' width='50' height='48'/%3E%3Crect x='56' y='108' width='50' height='48'/%3E %3C/g%3E%3C/g%3E %3Cg filter='url(%23b)' fill='url(%23fl)'%3E%3Cpolygon points='330,320 384,320 364,342 310,342'/%3E%3Cpolygon points='392,320 446,320 426,342 372,342'/%3E%3Cpolygon points='330,348 384,348 364,370 310,370'/%3E%3Cpolygon points='392,348 446,348 426,370 372,370'/%3E%3C/g%3E %3Cg filter='url(%23bb)' fill='%23ffd9a0'%3E %3Cellipse cx='262' cy='208' rx='100' ry='18' opacity='.35'/%3E %3Cellipse cx='500' cy='190' rx='90' ry='10' opacity='.3'/%3E %3Cellipse cx='300' cy='338' rx='150' ry='22' opacity='.22'/%3E %3C/g%3E%3C/svg%3E");
+  opacity:calc((1 - var(--dk,0)) * .95);transition:opacity 1.9s}
