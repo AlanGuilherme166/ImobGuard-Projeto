@@ -3,44 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quarto 204 – Monitor de aparelhos</title>
+<title>ImobGuard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div>
-    <h1>Quarto 204</h1>
-    <p>Monitoramento dos aparelhos do quarto</p>
-  </div>
-  <div class="clock" aria-live="off">
-    <span id="day">Dia 1</span>
-    <strong id="time">08:00</strong>
-    <span id="climaTxt" class="wx"></span>
-    <div class="bar"><i id="dayBar"></i></div>
-  </div>
-  <div class="ctrl">
-    <button id="pp" type="button">Pausar</button>
-    <label>Velocidade
-      <select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select>
-    </label>
-    <label>Clima
-      <select id="climaSel">
-        <option value="auto">Automático</option><option value="limpo">Céu limpo</option>
-        <option value="parcial">Parcialmente nublado</option><option value="nublado">Nublado</option>
-        <option value="chuva">Chuva</option><option value="tempestade">Tempestade</option>
-      </select>
-    </label>
-    <button id="curt" type="button" aria-pressed="false">Fechar cortina</button>
-    <button id="openRep" type="button" class="main">Gerar relatório</button>
-  </div>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 3 9v13h18V9z"/><path d="M12 8v3M9.5 11h5v2a2.5 2.5 0 0 1-5 0zM12 15.5V19"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm7-6.5V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v4.5L3 17.5V19h18v-1.5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 4v6.4l4.6 2.7.8-1.3-3.9-2.3V6z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5z"/><circle cx="17" cy="9" r="2.8" opacity=".75"/><path d="M17 13.5c3 0 5 2 5 5V20h-4.5c0-2.6-.8-4.8-2.4-6.1.5-.3 1.1-.4 1.9-.4z" opacity=".75"/></symbol>
+  <symbol id="i-hotel" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 3h12v19H6zM8.5 4.5v2h7v-2zM8.5 9v2h2V9zm3 0v2h2V9zm3 0v2h2V9zM8.5 13v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zM10.5 18v4h3v-4z"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 2v6H6v4a6 6 0 0 0 5 5.9V22h2v-4.1A6 6 0 0 0 18 12V8h-2V2h-2v6h-4V2z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5zM5 20h14v2H5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 5C6.5 5 2.7 9 1 12c1.7 3 5.5 7 11 7s9.3-4 11-7c-1.7-3-5.5-7-11-7zm0 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/></symbol>
+</svg>
 
-<main>
-  <section class="room" aria-label="Quarto">
-    <svg id="scene" viewBox="0 0 640 380" role="img" aria-label="Quarto de hotel com cama, ar-condicionado, frigobar, TV, cafeteira e secador">
+<div class="shell">
+  <aside class="sidebar">
+    <button type="button" class="brand" data-go="Home" title="Voltar ao quarto"><svg class="ic"><use href="#i-logo"/></svg><span>ImobGuard</span></button>
+    <p class="cep" id="cep">CEP 88062-990</p>
+
+    <section class="box" aria-label="Alertas">
+      <h2><svg class="ic"><use href="#i-bell"/></svg> Alertas:</h2>
+      <button type="button" id="clearAl" class="lnk">limpar</button>
+      <div class="scroll" id="sAl"><ul id="alerts"></ul></div>
+    </section>
+
+    <section class="box" aria-label="Relatórios gerados">
+      <h2><svg class="ic"><use href="#i-clock"/></svg> Relatórios Gerados:</h2>
+      <div class="scroll" id="sRp"><ul id="reports"></ul></div>
+    </section>
+
+    <button type="button" class="nav" data-go="Perm">Gerenciar Permissões</button>
+    <button type="button" class="nav" data-go="Imov">Gerenciar Imóveis</button>
+    <button type="button" class="nav" data-act="csv-all">Baixar relatórios .csv</button>
+    <p class="ver">versão alfa 0.2</p>
+  </aside>
+
+  <main class="mainv" id="main">
+    <!-- ===== Quarto (tela inicial) ===== -->
+    <section class="view" id="vHome" aria-label="Quarto 204">
+      <header class="top">
+        <div><h1>Quarto 204</h1><p>Monitoramento dos aparelhos do quarto</p></div>
+        <div class="clock" aria-live="off">
+          <span id="day">Dia 1</span>
+          <strong id="time">08:00</strong>
+          <span id="climaTxt" class="wx"></span>
+          <div class="bar"><i id="dayBar"></i></div>
+        </div>
+        <div class="ctrl">
+          <button id="pp" type="button">Pausar</button>
+          <label>Velocidade
+            <select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select>
+          </label>
+          <label>Clima
+            <select id="climaSel">
+              <option value="auto">Automático</option><option value="limpo">Céu limpo</option>
+              <option value="parcial">Parcialmente nublado</option><option value="nublado">Nublado</option>
+              <option value="chuva">Chuva</option><option value="tempestade">Tempestade</option>
+            </select>
+          </label>
+          <button id="curt" type="button" aria-pressed="false">Fechar cortina</button>
+          <button id="openEv" type="button" aria-pressed="false">⚡ Eventos</button>
+          <button id="openRep" type="button" class="main">Gerar relatório</button>
+        </div>
+      </header>
+      <div class="homegrid">
+        <section class="room" aria-label="Quarto">
+          <svg id="scene" viewBox="0 0 640 380" role="img" aria-label="Quarto de hotel com cama, ar-condicionado, frigobar, TV, cafeteira e secador">
       <defs>
         <linearGradient id="gWall" x2="0" y2="1"><stop offset="0" stop-color="#55627c"/><stop offset="1" stop-color="#2f3949"/></linearGradient>
         <linearGradient id="gSky" x2="0" y2="1"><stop offset="0" stop-color="#6fb1e0"/><stop offset="1" stop-color="#d4ebf6"/></linearGradient>
@@ -204,26 +241,53 @@
       <rect width="640" height="380" fill="#050a1c" style="opacity:calc(var(--dk,0)*.55)" pointer-events="none"/>
       <ellipse cx="604" cy="168" rx="120" ry="100" fill="url(#gGlow)" style="opacity:var(--dk,0)" pointer-events="none"/>
     </svg>
-    <p class="hint">O quarto mostra o que acontece de verdade. O painel mostra o que os sensores já registraram. A luz acompanha o horário simulado.</p>
-  </section>
+          <p class="hint">O quarto mostra o que acontece de verdade. O painel mostra o que os sensores já registraram. A luz acompanha o horário simulado.</p>
+        </section>
+        <section class="side" aria-label="Aparelhos">
+          <h2>Aparelhos</h2>
+          <div id="cards"></div>
+        </section>
+      </div>
+    </section>
 
-  <section class="side" aria-label="Aparelhos">
-    <h2>Aparelhos</h2>
-    <div id="cards"></div>
-  </section>
-</main>
+    <!-- ===== Gerenciar Permissões ===== -->
+    <section class="view" id="vPerm" hidden aria-label="Gerenciar Permissões">
+      <h2 class="pt">Gerenciar Permissões</h2>
+      <div class="tcard">
+        <div class="thead"><svg class="ic big"><use href="#i-users"/></svg><h3>Usuários</h3>
+          <button type="button" class="pill" data-act="perm-add">+ Adicionar usuário</button></div>
+        <div class="cols g-perm"><span>Usuário</span><span>Função</span><span>Permissões</span><span class="r">Ações</span></div>
+        <div class="rows" id="permRows"></div>
+      </div>
+    </section>
 
-<section class="window active" id="winAl" aria-label="Janela de alertas">
-  <div class="titlebar"><span></span><span class="ttl">Alertas – Quarto 204</span>
-    <button type="button" class="wb" data-w="min" aria-label="Minimizar">&#8212;</button>
-    <button type="button" class="wb" data-w="max" aria-label="Maximizar">&#9633;</button>
-    <button type="button" class="wb x" data-w="close" aria-label="Fechar">&#10005;</button></div>
-  <div class="wbody"><ul id="alerts"></ul></div>
-  <div class="stat"><span id="alCount">0 alertas</span><button type="button" id="clearAl">Limpar</button></div>
-</section>
+    <!-- ===== Gerenciar Imóveis ===== -->
+    <section class="view" id="vImov" hidden aria-label="Gerenciar Imóveis">
+      <h2 class="pt">Gerenciar Imóveis</h2>
+      <div class="tcard">
+        <div class="thead"><svg class="ic big"><use href="#i-hotel"/></svg><h3>Imóvel</h3>
+          <button type="button" class="pill" data-act="imov-add">+ Adicionar imóvel</button></div>
+        <div class="cols g-imov"><span>Tipo de imóvel</span><span>Endereço</span><span class="r">Ações</span></div>
+        <div class="rows" id="imovRows"></div>
+      </div>
+    </section>
 
-<section class="window" id="winEv" aria-label="Janela do simulador de eventos">
-  <div class="titlebar"><span></span><span class="ttl">Simulador de eventos</span>
+    <!-- ===== Gerenciar Eletrodomésticos ===== -->
+    <section class="view" id="vEle" hidden aria-label="Gerenciar Eletrodomésticos">
+      <h2 class="pt"><button type="button" class="back" data-go="Imov" aria-label="Voltar para imóveis">‹</button>Gerenciar Eletrodomésticos</h2>
+      <div class="tcard">
+        <div class="thead"><svg class="ic big"><use href="#i-hotel"/></svg>
+          <h3 id="eleTipo">Hotel</h3><span class="addr" id="eleEnd"></span>
+          <button type="button" class="pill" data-act="ele-add">+ Adicionar Eletrodoméstico</button></div>
+        <div class="cols g-ele"><span>Sensor</span><span>Nome</span><span>Quarto</span><span class="r">Ações</span></div>
+        <div class="rows scroll" id="eleRows"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="window closed" id="winEv" aria-label="Janela do simulador de eventos">
+  <div class="titlebar"><span>⚡</span><span class="ttl">Simulador de eventos</span>
     <button type="button" class="wb" data-w="min" aria-label="Minimizar">&#8212;</button>
     <button type="button" class="wb" data-w="max" aria-label="Maximizar">&#9633;</button>
     <button type="button" class="wb x" data-w="close" aria-label="Fechar">&#10005;</button></div>
@@ -233,12 +297,6 @@
   </div>
   <div class="stat"><span>Os sensores detectam o evento na próxima leitura.</span></div>
 </section>
-
-<nav class="taskbar" aria-label="Barra de tarefas">
-  <button type="button" class="tbb" data-tb="al">Alertas<span id="badge" class="badge" hidden>0</span></button>
-  <button type="button" class="tbb" data-tb="ev">Eventos</button>
-  <span class="tbClock" id="tbClock">08:00</span>
-</nav>
 
 <dialog id="rep">
   <header>
@@ -254,6 +312,14 @@
     <button id="close" type="button" class="main">Fechar</button>
   </footer>
 </dialog>
+
+<dialog id="md">
+  <header><h2 id="mdT"></h2><button type="button" id="mdX" class="ib" aria-label="Fechar">&#10005;</button></header>
+  <div id="mdB"></div>
+  <footer id="mdF"></footer>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="script.js"></script>
 </body>

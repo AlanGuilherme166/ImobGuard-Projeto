@@ -89,7 +89,7 @@ th{color:var(--mute);font-weight:500}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{body>*:not(dialog){display:none}dialog{border:0;color:#000;background:#fff;width:100%}#rep footer,#rep label{display:none}.sum div{border-color:#999;background:#fff}th,td{border-color:#999}.sum span,th{color:#333}}
 
-
+/* ---- cena realista ---- */
 .room svg{--dk:0}
 .sh{fill:#000;opacity:.35;filter:url(#bl)}
 .app .body{stroke:rgba(0,0,0,.25);stroke-width:1}
@@ -101,7 +101,7 @@ th{color:var(--mute);font-weight:500}
 .s-ok .tvg,.s-warn .tvg{display:block}
 .s-stolen .sh,.s-stolen .tvg{display:none}
 
-
+/* ---- janelas estilo Windows ---- */
 body{padding-bottom:56px}
 main{grid-template-areas:"room side"}
 @media(max-width:900px){main{grid-template-areas:"room" "side"}}
@@ -133,52 +133,54 @@ main{grid-template-areas:"room side"}
 .badge{background:var(--bad);color:#fff;border-radius:99px;font-size:.7rem;padding:0 .4rem;margin-left:.4rem}
 .tbClock{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
 @media print{.taskbar,.window{display:none!important}}
+/* =====================================================================
+   v3 · quarto realista (somente CSS)
+   ===================================================================== */
 
-
-
+/* ---- paleta e materiais (gradientes do SVG recoloridos via CSS) ---- */
 #gWall stop:first-child{stop-color:#7b7466}
 #gWall stop:last-child{stop-color:#463f38}
 #plank rect:first-child{fill:#85613f}
 #plank rect:nth-child(2){fill:#9c7653}
 #plank path{stroke:#3b2819}
 
-
-
+/* ---- reorganização: nada em cima de nada ---- */
+/* ar-condicionado menor, sai de cima do quadro */
 #scene [data-id=ac]{transform-origin:40px 36px;scale:.62}
-
+/* frigobar com folga em relação à cama */
 #scene [data-id=fridge]{translate:-12px 0}
-
+/* quadro reduzido, entre o ar-condicionado e a cortina */
 #scene rect[x="150"][y="56"],
 #scene rect[x="156"][y="62"],
 #scene path[d^="M156 114"],
 #scene circle[cx="224"][cy="78"]{transform-origin:0 0;translate:72px 24px;scale:.72}
 #scene rect[x="150"][y="56"]{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 
-
+/* ---- profundidade: sombras de contato nos móveis ---- */
 #scene rect[fill="url(#gWood)"]{filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
 #scene rect[fill="url(#gDuv)"]{filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #scene rect[fill="#fffaf0"]{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 #scene path[fill="#f1e2bf"]{filter:drop-shadow(0 0 6px rgba(255,214,140,.35))}
 .app .body{filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 
-
+/* ---- vinheta e luz ambiente sobre a cena ---- */
 .room{position:relative}
 .room::before{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:640/380;border-radius:12px;pointer-events:none;z-index:1;
   background:radial-gradient(120% 95% at 50% 42%,transparent 55%,rgba(0,0,0,.38) 100%),linear-gradient(rgba(255,244,220,.05),transparent 40%)}
 .room svg{border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04)}
 
-
-
+/* ---- estados dos aparelhos ---- */
+/* falha natural: brilho âmbar pulsando + vibração leve */
 .s-warn{animation:warnglow 2.4s ease-in-out infinite}
 .s-warn[data-id=fridge],.s-warn[data-id=dryer]{animation:warnglow 2.4s ease-in-out infinite,hum .18s linear infinite}
 @keyframes warnglow{0%,100%{filter:drop-shadow(0 0 0 rgba(224,162,58,0))}50%{filter:drop-shadow(0 0 7px rgba(224,162,58,.8))}}
 @keyframes hum{0%,100%{transform:translate(0,0)}25%{transform:translate(.6px,.3px)}50%{transform:translate(-.5px,0)}75%{transform:translate(.3px,-.4px)}}
 
-
+/* desconectado: apagado e sem cor */
 .s-off{opacity:1;filter:grayscale(.65) brightness(.8)}
 .s-off .led{fill:#444a54}
 
-
+/* quebrado: clarão + tranco + rachadura que se desenha + faíscas */
 .s-broken{filter:drop-shadow(0 0 4px rgba(224,90,79,.55));animation:boom 1.4s ease-out 1}
 .s-broken .body,.s-broken .screen{animation:jolt .7s ease-out 1}
 .s-broken .body{filter:brightness(.8) saturate(.75)}
@@ -190,7 +192,7 @@ main{grid-template-areas:"room side"}
 @keyframes crack{to{stroke-dashoffset:0}}
 @keyframes spark{0%,100%{opacity:1;fill:#fff3b0}18%{opacity:.1;fill:#ff7a3d}22%{opacity:1;fill:#fff3b0}50%{opacity:.15}54%{opacity:1;fill:#ffd23f}80%{opacity:.4}}
 
-
+/* efeito próprio de cada aparelho quebrado */
 .s-broken[data-id=ac]{transform-origin:40px 36px;transform:rotate(2.5deg)}
 .s-broken[data-id=ac] .slot{fill:#58b4ea}
 .s-broken[data-id=ac] .sh{fill:#58b4ea;opacity:.55;transform-box:fill-box;transform-origin:top;animation:drip 2.6s ease-in infinite}
@@ -207,17 +209,17 @@ main{grid-template-areas:"room side"}
 .s-broken[data-id=coffee] .sh{fill:#6b3f26;opacity:.8;transform-box:fill-box;transform-origin:center;animation:puddle 4s ease-out infinite alternate}
 .s-broken[data-id=dryer]{transform-origin:545px 190px;transform:rotate(-12deg)}
 .s-broken[data-id=dryer] .body{fill:#6a3a2e}
-
+/* fumaça saindo do led (cafeteira e secador) */
 .s-broken[data-id=coffee] .led,.s-broken[data-id=dryer] .led{fill:#a9aeb7;filter:blur(1.2px);transform-box:fill-box;transform-origin:center;animation:smoke 2.2s ease-out infinite}
 @keyframes smoke{0%{transform:translateY(0) scale(1);opacity:.8}100%{transform:translateY(-24px) scale(5);opacity:0}}
 
-
+/* furtado: contorno fantasma marchando */
 .s-stolen .body{fill:rgba(224,90,79,.07)!important;stroke-width:2;animation:ghost 1.4s linear infinite}
 @keyframes ghost{to{stroke-dashoffset:-18}}
 
 @media(prefers-reduced-motion:reduce){.s-broken .crack{stroke-dashoffset:0}}
 
-
+/* ---- acabamento do painel ---- */
 body{background:radial-gradient(1100px 560px at 15% -10%,#1f2733,transparent 70%),var(--bg)}
 .top{background:linear-gradient(#18202a,#12161c)}
 .side,.feed{background:linear-gradient(#1c232d,#171d25);box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -233,9 +235,11 @@ button.main:hover{filter:brightness(1.08)}
 ::-webkit-scrollbar-thumb{background:#2f3947;border-radius:8px}
 ::-webkit-scrollbar-track{background:transparent}
 
+/* =====================================================================
+   v4 · ainda mais realista (somente CSS)
+   ===================================================================== */
 
-
-
+/* ---- materiais mais contrastados ---- */
 #gMetal stop:first-child{stop-color:#fbfcfe}
 #gMetal stop:last-child{stop-color:#9fa6b3}
 #gDuv stop:first-child{stop-color:#fffaf0}
@@ -243,26 +247,26 @@ button.main:hover{filter:brightness(1.08)}
 #gWood stop:first-child{stop-color:#9c7050}
 #gWood stop:last-child{stop-color:#4d3427}
 #stripe rect{opacity:.07}
-
+/* travesseiros com o mesmo volume do edredom */
 #scene rect[fill="#fffaf0"]{fill:url(#gDuv)}
 
-
+/* ---- gradação de cor dia/noite (usa a variável --dk do JS) ---- */
 #scene{filter:saturate(calc(1 - var(--dk,0) * .25)) brightness(calc(1 - var(--dk,0) * .08)) contrast(1.04)}
 
-
+/* ---- vida na cena: cortinas, luz da janela, TV ---- */
 #scene rect[x="266"][y="24"],
 #scene rect[x="374"][y="24"]{transform-box:fill-box;transform-origin:top center;animation:curtain 7s ease-in-out infinite alternate}
 #scene rect[x="374"][y="24"]{animation-delay:-3s}
 @keyframes curtain{from{transform:skewX(-.8deg)}to{transform:skewX(.8deg)}}
 @keyframes shaft{from{transform:skewX(-2.5deg) scaleY(1)}to{transform:skewX(2.5deg) scaleY(1.04)}}
-
+/* a luz da TV muda de cor como imagem em movimento */
 #gScr stop:first-child,#gTv stop:first-child{animation:tvlight 7s ease-in-out infinite alternate}
 @keyframes tvlight{0%{stop-color:#8fd0dc}35%{stop-color:#d9a76c}70%{stop-color:#8aa2e8}100%{stop-color:#9fe0c0}}
 
-
+/* ---- interação: aparelho acende ao passar o mouse ---- */
 .app.s-ok:hover{filter:brightness(1.1) drop-shadow(0 0 6px rgba(200,164,90,.75))}
 
-
+/* ---- grão de filme + poeira flutuando na luz ---- */
 .room::after{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:640/380;border-radius:12px;pointer-events:none;z-index:2;
   background-image:
     radial-gradient(circle,rgba(255,246,216,.4) 0 .8px,transparent 1.3px),
@@ -272,12 +276,14 @@ button.main:hover{filter:brightness(1.08)}
   opacity:.55;animation:dust 28s linear infinite}
 @keyframes dust{to{background-position:-211px -494px,173px -382px,0 0}}
 
-
+/* ---- ajuste fino do painel ---- */
 .hint{line-height:1.45}
 
+/* =====================================================================
+   v5 · realismo pesado (somente CSS): luz, materiais, profundidade
+   ===================================================================== */
 
-
-
+/* ---- paleta fotográfica ---- */
 #gWall stop:first-child{stop-color:#8a8372}
 #gWall stop:last-child{stop-color:#4a443b}
 #gFloor stop:first-child{stop-color:#fff;stop-opacity:.1}
@@ -286,12 +292,12 @@ button.main:hover{filter:brightness(1.08)}
 #plank path{stroke:#2e1e12;stroke-width:1.5}
 #fold rect{opacity:.38}
 
-
+/* ---- parede, rodapé, piso, tapete ---- */
 #scene rect[fill="#d9d1bf"]{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 #scene rect[fill="#8a5a4a"]{stroke:#5a3a2f;stroke-width:1.5;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 #scene rect[stroke-dasharray="10 4"]{stroke:#caa87a;stroke-width:1.5;opacity:.75}
 
-
+/* ---- janela: profundidade, reflexo, céu noturno vivo ---- */
 #scene rect[x="279"][y="24"]{filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 #scene path[d^="M340 32"]{filter:drop-shadow(0 0 1px rgba(0,0,0,.5))}
 #scene rect[x="272"][y="126"]{filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
@@ -299,22 +305,22 @@ button.main:hover{filter:brightness(1.08)}
 #scene rect[fill="#7a4650"]{filter:drop-shadow(0 0 5px rgba(0,0,0,.5))}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.25}}
 
-
+/* ---- luz: feixe do sol, brilho do abajur e noite azulada ---- */
 #scene rect[fill="#050a1c"]{fill:#16245f;mix-blend-mode:multiply}
 #scene ellipse[cx="604"][cy="168"]{mix-blend-mode:screen;transform-box:fill-box;transform-origin:center;scale:.85}
 #scene path[fill="#f1e2bf"]{filter:drop-shadow(0 0 8px rgba(255,214,140,.55))}
 
-
+/* ---- cama: vincos, relevo da cabeceira ---- */
 #scene path[d^="M180 200"]{stroke-opacity:.3;stroke-width:1.6}
 #scene path[d^="M140 232"]{stroke-opacity:.24;stroke-width:3;filter:blur(1.5px)}
 #scene rect[x="150"][y="150"],#scene rect[x="272"][y="150"]{stroke-width:2.5;filter:drop-shadow(1px 1px 0 rgba(255,235,200,.2))}
 
-
+/* ---- cômoda: bordas e metal ---- */
 #scene rect[fill="#b58a63"]{fill:#d0a176}
 #scene rect[fill="#d9b66a"]{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
 .app[data-id=tv] .body{stroke:rgba(255,255,255,.14)}
 
-
+/* ---- câmera: vinheta, topo escuro e reflexos nos vidros (janela e TV) ---- */
 .room::before{
   background-image:
     radial-gradient(120% 95% at 50% 42%,transparent 50%,rgba(0,0,0,.45) 100%),
@@ -327,32 +333,36 @@ button.main:hover{filter:brightness(1.08)}
   background-repeat:no-repeat}
 .room::after{opacity:.35}
 
+/* =====================================================================
+   v8 · céu dinâmico (desenhado pelo script.js), clima e god rays
+   ===================================================================== */
 
-
-
+/* o céu agora é desenhado dentro da vidraça pelo JS: some o que era fixo */
 #scene g[style^="opacity:var(--dk"]{display:none}
 #scene path[d^="M287 100"]{display:none}
-
+/* a escuridão da noite cobre o quarto, mas não a janela */
 #scene rect[fill="#050a1c"]{clip-path:path(evenodd,"M0 0H640V380H0Z M287 32H393V118H287Z")}
 
 .wx{white-space:nowrap}
 
-
+/* nuvens (cores definidas pelo JS conforme hora e clima) */
 .cu{fill:var(--c1,#fff)}
 .cd{fill:var(--c2,#cfd6e0)}
 
-
+/* estrelas e chuva */
 .star{animation:twinkle 3.2s ease-in-out infinite}
 .rain-a{animation:rainA .5s linear infinite}
 .rain-b{animation:rainB .78s linear infinite}
 @keyframes rainA{to{transform:translate(-4px,22px)}}
 @keyframes rainB{to{transform:translate(-5.64px,31px)}}
 
-
+/* god rays: cada feixe cintila no seu ritmo */
 .rb{animation:rayflick 7s ease-in-out infinite alternate}
 @keyframes rayflick{from{opacity:.5}to{opacity:1}}
 
-
+/* =====================================================================
+   v9 · móveis e aparelhos redesenhados, animações realistas, cortina
+   ===================================================================== */
 #scene [data-id=ac]{scale:1;translate:0 0}
 #bed{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 #dresser{filter:drop-shadow(0 5px 4px rgba(0,0,0,.4))}
@@ -365,7 +375,7 @@ button.main:hover{filter:brightness(1.08)}
 [data-id=coffee] .slot{fill:#cfe0e6;opacity:.35}
 [data-id=coffee] .lvl{opacity:.9}
 
-
+/* cortina: abre e fecha deslizando, com pregas que se juntam */
 .curt{transform-box:fill-box;transform:scaleX(.5);cursor:pointer;
   transition:transform 1.9s cubic-bezier(.6,0,.3,1),filter 1.9s}
 #curtL{transform-origin:0 0}
@@ -381,7 +391,7 @@ button.main:hover{filter:brightness(1.08)}
 #scene.shut rect[fill="#050a1c"]{clip-path:none}
 #curt[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 
-
+/* ar-condicionado: aba abre e fecha, ar frio sai */
 .flap{transform-box:fill-box;transform-origin:50% 0}
 .s-ok[data-id=ac] .flap{animation:flap 7s ease-in-out infinite}
 @keyframes flap{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1)}}
@@ -391,15 +401,18 @@ button.main:hover{filter:brightness(1.08)}
 .air path{stroke-dasharray:4 7;animation:air 1.6s linear infinite}
 @keyframes air{to{stroke-dashoffset:-22}}
 
+/* frigobar: compressor liga e dá uma tremidinha */
 .s-ok[data-id=fridge] .body{animation:compressor 11s linear infinite}
 @keyframes compressor{0%,90%,100%{translate:0 0}92%{translate:.5px 0}94%{translate:-.5px .2px}96%{translate:.4px -.2px}98%{translate:-.3px 0}}
 .s-ok[data-id=fridge] .led{animation:pulse 3.4s infinite}
 
+/* TV: imagem em movimento */
 .prog{display:none}
 .s-ok .prog,.s-warn .prog{display:block}
 .pan{transform-origin:515px 92px;animation:pan 16s ease-in-out infinite alternate}
 @keyframes pan{from{transform:scale(1) translateX(-6px)}to{transform:scale(1.18) translateX(8px)}}
 
+/* cafeteira: pinga, vapor sobe, café sobe na jarra */
 .steam,.dr{opacity:0;transform-box:fill-box}
 .s-ok[data-id=coffee] .steam{animation:steam 3.2s ease-out infinite}
 @keyframes steam{0%{opacity:0;transform:translateY(4px)}30%{opacity:.55}100%{opacity:0;transform:translateY(-10px)}}
@@ -409,8 +422,145 @@ button.main:hover{filter:brightness(1.08)}
 .s-ok[data-id=coffee] .lvl{animation:brew 20s ease-in-out infinite alternate}
 @keyframes brew{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 
-
+/* abajur com luz que respira */
 #scene ellipse[cx="604"][cy="168"]{animation:lamp 5s ease-in-out infinite alternate}
 @keyframes lamp{from{scale:.85}to{scale:.93}}
 
 @media(prefers-reduced-motion:reduce){.curt{transition-duration:.01s}}
+/* =====================================================================
+   v10 · ImobGuard: barra lateral, painéis e telas de gerenciamento
+   ===================================================================== */
+:root{--bg:#2f3346;--panel:#383d54;--line:rgba(255,255,255,.2);--ink:#f1f2f8;--mute:#b0b4cc;--brass:#c9cdee;--ok:#52cc2e;--warn:#f08a24;--bad:#e5483f;--off:#8c91a8;--sw:clamp(270px,27vw,350px)}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;padding:0;overflow:hidden;font-family:"Open Sans","Instrument Sans",system-ui,sans-serif;background:linear-gradient(#3b4057,#2b2f41)}
+.ic{width:1.1em;height:1.1em;fill:currentColor;flex:none;vertical-align:-.15em}
+.shell{display:grid;grid-template-columns:var(--sw) minmax(0,1fr);height:100vh}
+
+/* barra lateral */
+.sidebar{display:flex;flex-direction:column;padding:22px 24px 18px;background:linear-gradient(#41465f,#393e55);border-right:4px solid #2a2e40;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:.5rem;align-self:flex-start;border:0;padding:0;background:none;color:#fff;font-weight:800;font-size:1.65rem;text-shadow:2px 2px 0 rgba(0,0,0,.65)}
+.brand .ic{width:1.5em;height:1.5em;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6))}
+.brand:hover{border-color:transparent;filter:brightness(1.1)}
+.cep{text-align:center;color:var(--mute);font-size:.9rem;margin:.9rem 0 1rem}
+.box{position:relative;display:flex;flex-direction:column;height:138px;flex:none;margin-bottom:20px;padding:10px 12px 16px 16px;border:1.5px solid #fff;border-radius:24px;background:rgba(255,255,255,.04)}
+.box h2{font:600 1rem "Open Sans",sans-serif;text-align:center;margin:0 0 .4rem;color:#fff}
+.box h2 .ic{vertical-align:-.2em}
+.lnk{position:absolute;right:30px;top:10px;border:0;padding:0 .2rem;font-size:.72rem;color:var(--mute);text-decoration:underline;background:none}
+.lnk:hover{color:#fff;border-color:transparent}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#262a3d transparent}
+.scroll::-webkit-scrollbar{width:9px}
+.scroll::-webkit-scrollbar-thumb{background:#262a3d;border-radius:8px}
+.box ul{list-style:none;margin:0;padding:0}
+.box li button{display:block;width:100%;padding:1px 4px;border:0;border-radius:6px;background:none;text-align:left;color:var(--mute);font-size:.88rem;line-height:1.35}
+.box li button:hover{background:rgba(255,255,255,.1);color:#fff}
+.box li.crit button{border-left:3px solid var(--bad)}.box li.aviso button{border-left:3px solid var(--off)}
+.box li.atencao button{border-left:3px solid var(--warn)}.box li.ok button{border-left:3px solid var(--ok)}
+.box li.vazio{display:flex;align-items:center;justify-content:center;min-height:68px;color:var(--mute);font-size:.88rem;text-align:center}
+.more::after{content:"…";position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-weight:800;line-height:.9;color:#fff;pointer-events:none}
+.nav{display:block;width:100%;height:52px;flex:none;margin-bottom:16px;border:0;border-radius:18px;background:linear-gradient(100deg,#9ea2c3,#fff);color:#111;font:700 1rem "Open Sans",sans-serif;box-shadow:0 6px 12px rgba(0,0,0,.35);transition:transform .12s,filter .12s}
+.nav:hover{filter:brightness(1.06);transform:translateY(-1px);border-color:transparent}
+.nav.on{box-shadow:0 0 0 3px #8f95ff,0 6px 12px rgba(0,0,0,.35)}
+.ver{margin:auto 0 0;padding-top:.5rem;color:var(--mute);font-size:.9rem}
+
+/* área principal */
+.mainv{overflow:auto;background:linear-gradient(#3c4157,#2e3245)}
+.view{padding:26px clamp(16px,3vw,40px) 40px}
+.pt{position:relative;text-align:center;font:700 1.25rem "Open Sans",sans-serif;margin:0 0 26px;color:#fff}
+.back{position:absolute;left:0;top:-.25rem;width:40px;height:40px;border-radius:50%;font-size:1.6rem;line-height:1;padding:0}
+
+/* tela do quarto */
+.top{background:rgba(0,0,0,.2);border:0;border-radius:20px;padding:.8rem 1.2rem;margin-bottom:1.1rem}
+.homegrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:1.25rem;align-items:start}
+.homegrid .room,.homegrid .side{grid-area:auto}
+.side{background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.7);border-radius:22px;box-shadow:none}
+.side h2{text-align:center;font:600 1.05rem "Open Sans",sans-serif}
+#cards{max-height:64vh;overflow:auto;padding-right:4px}
+.card{background:rgba(0,0,0,.2)}
+button.main{background:linear-gradient(100deg,#a9add0,#fff);border-color:transparent;color:#111}
+.sum div{background:rgba(0,0,0,.2)}
+
+/* tabelas de gerenciamento */
+.tcard{position:relative;max-width:960px;margin:0 auto;padding:16px 22px 22px;border:1.5px solid #fff;border-radius:26px;background:rgba(255,255,255,.03)}
+.thead{display:flex;align-items:center;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.thead .ic.big{width:2.2rem;height:2.2rem;color:#d4d7ee}
+.thead h3{font:700 1.25rem "Open Sans",sans-serif;margin:0}
+.thead .addr{flex:1;min-width:0;color:var(--mute);font-size:.85rem;line-height:1.3}
+.thead h3+.pill,.thead>.ic+h3+.pill{margin-left:auto}
+.pill{margin-left:auto;border:1px solid rgba(255,255,255,.75);border-radius:99px;padding:.5rem 1.05rem;font-size:.88rem;color:#fff;background:transparent;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.cols,.row{display:grid;align-items:center;gap:.8rem;padding:.6rem .6rem .6rem 28px;position:relative}
+.cols{color:var(--mute);font-size:.9rem;padding-top:.7rem}
+.cols .r{text-align:right;padding-right:.6rem}
+.g-perm{grid-template-columns:1.25fr 1fr 1.3fr 110px}
+.g-imov{grid-template-columns:.8fr 2fr 100px}
+.g-ele{grid-template-columns:1.1fr 1.2fr .7fr 100px}
+.rows{background:rgba(0,0,0,.14);border-radius:14px}
+.rows.scroll{max-height:340px}
+.row{border-bottom:1px solid rgba(255,255,255,.1);min-height:74px}
+.row:last-child{border-bottom:0}
+.dot{position:absolute;left:8px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ok)}
+.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.off{background:var(--off)}
+.who{display:flex;align-items:center;gap:.8rem}
+.who small{display:block;color:var(--mute);font-size:.82rem}
+.who b{font-weight:600}
+.av{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#a5a9c6;color:#3d4259;flex:none}
+.av .ic{width:1.6rem;height:1.6rem}
+.who .big{display:grid;place-items:center;width:48px;color:#a5a9c6}
+.who .big .ic{width:2.4rem;height:2.4rem}
+.mut{color:var(--mute);font-size:.9rem;line-height:1.35}
+.role{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:99px;color:#fff;font-size:.9rem;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.role.adm{background:linear-gradient(90deg,#2b3f8f,#3f5cb8)}
+.role.op{background:linear-gradient(90deg,#2e7d32,#45a74a)}
+.role.vis{background:linear-gradient(90deg,#434a73,#5b6492)}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.ib{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:11px;background:transparent;color:var(--mute)}
+.ib:hover{color:#fff;border-color:#fff;background:rgba(255,255,255,.1)}
+.ib .ic{width:1.15rem;height:1.15rem}
+
+/* janelas e avisos */
+.window.max{inset:0!important}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-24px);max-width:92vw;padding:.7rem 1.1rem;border:1px solid var(--warn);border-radius:12px;background:#222537;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20000}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{background:linear-gradient(#41465f,#363b51);border:1.5px solid rgba(255,255,255,.6);border-radius:22px}
+dialog::backdrop{background:rgba(10,12,22,.7)}
+#md{width:min(560px,94vw)}#md.largo{width:min(900px,94vw)}
+#md header,#md footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+#md header h2{margin:0;font:700 1.15rem "Open Sans",sans-serif}
+#md footer{justify-content:flex-end;margin-top:1.1rem}
+#mdB{margin-top:.8rem}
+#md .msg{margin-top:.9rem;padding:.7rem .9rem;border-radius:10px;background:rgba(0,0,0,.2);color:var(--ink)}
+.det{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1.2rem;margin:0}
+.det dt{color:var(--mute)}.det dd{margin:0;font-weight:600}
+.chip{display:inline-block;padding:.05rem .6rem;border-radius:99px;font-size:.82rem;background:var(--off);color:#fff}
+.chip[data-sev=crit]{background:var(--bad)}.chip[data-sev=atencao]{background:var(--warn)}.chip[data-sev=ok]{background:#2e8b2a}
+.sub{margin:1rem 0 .5rem;font:600 .95rem "Open Sans",sans-serif;color:var(--mute)}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4rem}
+.snap span{padding:.4rem .6rem;border-radius:8px;border-left:3px solid var(--ok);background:rgba(0,0,0,.2);font-size:.86rem}
+.snap [data-s=warn]{border-color:var(--warn)}.snap [data-s=off]{border-color:var(--off)}
+.snap [data-s=broken],.snap [data-s=stolen]{border-color:var(--bad)}
+.form{display:grid;gap:.8rem}
+.form label{display:grid;gap:.3rem;color:var(--mute);font-size:.9rem}
+input,select{font:inherit;color:var(--ink)}
+.form input,.form select{padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25)}
+.err{color:#ff8a80;min-height:1.2em;font-size:.86rem}
+button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+
+@media(max-width:860px){
+  body{overflow:auto}
+  .shell{display:block;height:auto}
+  .sidebar{border-right:0;border-bottom:4px solid #2a2e40;overflow:visible}
+  .ver{margin-top:.5rem}
+  .mainv{overflow:visible}
+  .homegrid{grid-template-columns:1fr}
+  .g-perm{grid-template-columns:1fr 1fr 70px}.g-perm>:nth-child(4),.cols.g-perm>:nth-child(3),.g-perm .mut{display:none}
+  .g-ele{grid-template-columns:1.2fr 1fr 70px}.g-ele>:nth-child(3),.cols.g-ele>:nth-child(3){display:none}
+  .g-imov{grid-template-columns:1fr 90px}.g-imov>:nth-child(2),.cols.g-imov>:nth-child(2){display:none}
+  .thead{flex-wrap:wrap}
+}
+
+/* correções de herança do layout antigo */
+.mainv{display:block;padding:0;grid-template-columns:none;gap:0}
+#alerts{display:block;max-height:none;overflow:visible}
+#alerts li{display:block;padding:0;background:none;border-left:0}
+.homegrid .room{min-width:0}

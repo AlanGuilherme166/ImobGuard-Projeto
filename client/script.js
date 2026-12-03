@@ -1,10 +1,11 @@
 const $ = id => document.getElementById(id);
 
+// w = consumo típico (W); t = [temp normal, temp com falha, rótulo]
 const APPS = [
   {id:'ac',     nome:'Ar-condicionado',   valor:3200, w:850, t:[14,24,'Temp. do ar']},
   {id:'fridge', nome:'Frigobar',          valor:1500, w:80,  t:[4,11,'Temp. interna']},
-  {id:'tv',     nome:'TV',                valor:2800, w:90,  t:[36,64,'Temp. da fonte']},
   {id:'coffee', nome:'Cafeteira',         valor:400,  w:12,  t:[28,85,'Temp. da resistência']},
+  {id:'tv',     nome:'Televisão',        valor:2800, w:90,  t:[36,64,'Temp. da fonte']},
   {id:'dryer',  nome:'Secador de cabelo', valor:250,  w:6,   t:[30,78,'Temp. do motor']}
 ];
 const TIPOS = {
@@ -28,9 +29,9 @@ const MSG = {
   stolen:'Sensor sem sinal. O aparelho foi removido do quarto (provável furto).'
 };
 
-const POLL_MIN = 15;       
-const TICK_MS = 250;       
-const EVENTS_PER_DAY = 7;  
+const POLL_MIN = 15;       // leitura dos sensores a cada 15 min simulados
+const TICK_MS = 250;       // 10 min reais = 24 h simuladas → 0,6 min simulado por tick
+const EVENTS_PER_DAY = 7;  // média de eventos aleatórios por dia simulado
 
 let t = 8 * 60, speed = 1, paused = false, n = 0;
 const real = {}, known = {}, cur = {}, reads = {}, inc = [], log = [];
@@ -41,9 +42,8 @@ const hh = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(
 const stamp = m => `Dia ${dia(m)} ${hh(m)}`;
 const R = v => 'R$ ' + v.toLocaleString('pt-BR');
 const app = id => APPS.find(a => a.id === id);
-let lastDay = dia(t);
 
-
+/* ---------- Quarto (realidade) ---------- */
 function paintScene() {
   APPS.forEach(a => {
     const st = real[a.id], r = $('rs-' + a.id);
@@ -58,7 +58,7 @@ function evento(id, tipo) {
   if (real[id] !== 'ok') return;
   const a = app(id);
   let p = a.valor * TIPOS[tipo].perda;
-  if (tipo === 'off' && id === 'fridge') p = 120; 
+  if (tipo === 'off' && id === 'fridge') p = 120; // bebidas e alimentos estragados
   real[id] = tipo;
   const i = {n: ++n, id, nome: a.nome, tipo, ocorrido: t, detectado: null, resolvido: null, prejuizo: Math.round(p)};
   inc.push(i); cur[id] = i;
@@ -71,11 +71,11 @@ function sortear() {
   const a = livres[Math.random() * livres.length | 0];
   const r = Math.random();
   let tipo = r < .4 ? 'warn' : r < .65 ? 'off' : r < .85 ? 'broken' : 'stolen';
-  if (tipo === 'stolen' && (a.id === 'ac' || a.id === 'fridge')) tipo = 'broken'; 
+  if (tipo === 'stolen' && (a.id === 'ac' || a.id === 'fridge')) tipo = 'broken'; // fixos, difíceis de levar
   evento(a.id, tipo);
 }
 
-
+/* ---------- Sensores (o que o sistema sabe) ---------- */
 function poll(ids = APPS.map(a => a.id)) {
   ids.forEach(id => {
     const a = app(id), s = real[id];
@@ -92,13 +92,14 @@ function poll(ids = APPS.map(a => a.id)) {
     if (i && !i.detectado && s !== 'ok') { i.detectado = t; alerta(i); }
     updateCard(id);
   });
+  refresh();
 }
 
 function alerta(i) {
   const tp = TIPOS[i.tipo];
   const base = i.tipo === 'warn' ? MSG.warn[i.id] : MSG[i.tipo];
   const msg = `${base} Ocorreu às ${hh(i.ocorrido)}, detectado às ${hh(i.detectado)}.`;
-  feed(tp.sev, `${i.nome}: ${tp.nome.toLowerCase()}`, msg, i.prejuizo ? `Prejuízo estimado ${R(i.prejuizo)}` : '');
+  feed(tp.sev, `${i.nome}: ${tp.nome.toLowerCase()}`, msg, i.prejuizo ? `Prejuízo estimado ${R(i.prejuizo)}` : '', i, `Sensor ${sn(i.id)} ${SHORT[i.tipo]}`);
 }
 
 function resolver(id) {
@@ -107,10 +108,10 @@ function resolver(id) {
   if (i) { i.resolvido = t; cur[id] = null; }
   paintScene();
   poll([id]);
-  feed('ok', `${app(id).nome}: normalizado`, 'Aparelho reparado, reposto ou religado.', '');
+  feed('ok', `${app(id).nome}: normalizado`, 'Aparelho reparado, reposto ou religado.', '', i, `Sensor ${sn(id)} normalizado`);
 }
 
-
+/* ---------- Painel ---------- */
 $('cards').innerHTML = APPS.map(a => `
   <article class="card" id="c-${a.id}" data-s="ok">
     <header><h3>${a.nome}</h3><span class="tag" id="st-${a.id}">Normal</span></header>
@@ -137,33 +138,53 @@ function updateCard(id) {
   $('at-' + id).textContent = r ? hh(r.at) : '—';
 }
 
-function feed(sev, titulo, msg, extra) {
-  log.unshift({sev, at: t, titulo, msg, extra});
+let logId = 0;
+const SHORT = {warn: 'apresenta anomalias', off: 'não recebe energia', broken: 'parou de funcionar', stolen: 'detectou furto'};
+const sn = id => APPS.findIndex(a => a.id === id) + 1;
+
+function feed(sev, titulo, msg, extra, i, short) {
+  log.unshift({id: ++logId, sev, at: t, titulo, msg, extra, i, short: short || titulo});
   if (log.length > 60) log.pop();
-  if (W.al.classList.contains('mini') || W.al.classList.contains('closed')) { unread++; $('badge').textContent = unread; $('badge').hidden = false; }
-  $('alCount').textContent = log.length + (log.length === 1 ? ' alerta' : ' alertas');
-  $('alerts').innerHTML = log.map(l => `
-    <li class="${l.sev}">
-      <time>${hh(l.at)}<small>Dia ${dia(l.at)}</small></time>
-      <div><strong>${l.titulo}</strong> <small>${SEV[l.sev]}</small><p>${l.msg}</p>${l.extra ? `<em>${l.extra}</em>` : ''}</div>
-    </li>`).join('');
+  drawAlerts();
+}
+
+function drawAlerts() {
+  $('alerts').innerHTML = log.length
+    ? log.map(l => `<li class="${l.sev}"><button type="button" data-al="${l.id}">${l.short} ${hh(l.at)}</button></li>`).join('')
+    : '<li class="vazio">sem alertas no momento.</li>';
+  more($('sAl'));
 }
 
 function clock() {
   $('day').textContent = 'Dia ' + dia(t);
-  $('time').textContent = hh(t); $('tbClock').textContent = hh(t);
+  $('time').textContent = hh(t);
   sky();
   $('dayBar').style.width = ((t % 1440) / 1440 * 100) + '%';
 }
 
+/* ---------- Relatórios ---------- */
+const REL_NOME = {hora: 'por Hora', manual: 'Manual', dia: 'Diário'};
+const reports = []; let repId = 0;
 
-const lista = () => {
-  const f = $('repDay').value;
+function addReport(kind, from, to, at = t) {
+  reports.unshift({id: ++repId, kind, at, from, to, snap: {...known}});
+  if (reports.length > 60) reports.pop();
+  drawReports();
+}
+
+function drawReports() {
+  $('reports').innerHTML = reports.length
+    ? reports.map(r => `<li><button type="button" data-rp="${r.id}">${hh(r.at)} Relatório ${REL_NOME[r.kind]}</button></li>`).join('')
+    : '<li class="vazio">nenhum relatório ainda.</li>';
+  more($('sRp'));
+}
+
+const lista = all => {
+  const f = all ? 'all' : $('repDay').value;
   return inc.filter(i => f === 'all' || dia(i.ocorrido) === +f);
 };
 
-function renderRep() {
-  const L = lista();
+function repHtml(L) {
   const total = L.reduce((s, i) => s + i.prejuizo, 0);
   const por = {};
   L.forEach(i => por[i.tipo] = (por[i.tipo] || 0) + 1);
@@ -176,8 +197,10 @@ function renderRep() {
       <td>${i.detectado ? stamp(i.detectado) : 'ainda não'}</td>
       <td>${i.resolvido ? 'Resolvido ' + stamp(i.resolvido) : 'Em aberto'}</td><td>${R(i.prejuizo)}</td></tr>`).join('')}</tbody>
     </table></div>` : '<p class="empty">Nenhuma ocorrência neste período.</p>';
-  $('repBody').innerHTML = cards + tabela;
+  return cards + tabela;
 }
+
+function renderRep() { $('repBody').innerHTML = repHtml(lista()); }
 
 function abrirRel() {
   let o = '<option value="all">Todos os dias</option>';
@@ -185,26 +208,53 @@ function abrirRel() {
   $('repDay').innerHTML = o;
   renderRep();
   $('rep').showModal();
+  addReport('manual', 0, t + 1);
 }
 
-function baixarCsv() {
+function csv(L, file) {
   const rows = [['Aconteceu','Aparelho','Tipo','Detectado em','Resolvido em','Prejuizo estimado (R$)']]
-    .concat(lista().map(i => [stamp(i.ocorrido), i.nome, TIPOS[i.tipo].nome,
+    .concat(L.map(i => [stamp(i.ocorrido), i.nome, TIPOS[i.tipo].nome,
       i.detectado ? stamp(i.detectado) : '', i.resolvido ? stamp(i.resolvido) : '', i.prejuizo]));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.join(';')).join('\n')], {type: 'text/csv'}));
-  a.download = 'relatorio-quarto-204.csv';
+  a.download = file;
   a.click();
 }
 
-function fechamento(d) {
-  const L = inc.filter(i => dia(i.ocorrido) === d);
-  const total = L.reduce((s, i) => s + i.prejuizo, 0);
-  feed('info', `Dia ${d} encerrado`, `${L.length} ocorrência(s) no dia. O relatório já inclui esse período.`,
-    L.length ? `Prejuízo estimado ${R(total)}` : '');
+function baixarCsv(all) {
+  const L = lista(all);
+  if (all && !L.length) return toast('Nenhuma ocorrência para exportar ainda.');
+  csv(L, all ? 'relatorios-imobguard.csv' : 'relatorio-quarto-204.csv');
 }
 
+// detalhes de um relatório gerado (aba aberta ao clicar na lista da lateral)
+function relDetalhe(r) {
+  const L = inc.filter(i => i.ocorrido >= r.from && i.ocorrido < r.to);
+  const periodo = r.kind === 'manual' ? `Tudo até ${stamp(r.at)}` : `${stamp(r.from)} até ${stamp(r.to)}`;
+  const snap = `<h3 class="sub">Sensores na hora do relatório</h3><div class="snap">${APPS.map(a =>
+    `<span data-s="${r.snap[a.id]}"><b>Sensor ${sn(a.id)}</b> · ${a.nome}<br>${STATUS[r.snap[a.id]]}</span>`).join('')}</div>`;
+  modal(`Relatório ${REL_NOME[r.kind]} · ${stamp(r.at)}`,
+    `<p class="mut">Quarto 204 · período: ${periodo}</p>` + repHtml(L) + snap,
+    [{txt: 'Baixar CSV', fn: () => { csv(L, 'relatorio-quarto-204.csv'); return false; }}], {largo: true});
+}
 
+// detalhes de um alerta
+function alertaDetalhe(l) {
+  const i = l.i, r = i && reads[i.id];
+  const linhas = [
+    ['Aparelho', i ? `${i.nome} · Sensor ${sn(i.id)}` : '—'],
+    ['Local', `Quarto 204 · ${IMOVEIS[0].tipo}`],
+    ['Gravidade', `<span class="chip" data-sev="${l.sev}">${SEV[l.sev]}</span>`],
+    ['Registrado', stamp(l.at)]
+  ];
+  if (i) linhas.push(['Ocorreu', stamp(i.ocorrido)], ['Detectado', i.detectado ? stamp(i.detectado) : 'ainda não'],
+    ['Situação', i.resolvido ? 'Resolvido ' + stamp(i.resolvido) : 'Em aberto']);
+  if (r) linhas.push(['Última leitura', `${r.w === null ? 'sem sinal' : Math.round(r.w) + ' W'} · ${r.tp === null ? '—' : Math.round(r.tp) + ' °C'} (${hh(r.at)})`]);
+  if (i && i.prejuizo) linhas.push(['Prejuízo estimado', R(i.prejuizo)]);
+  modal(l.titulo, `<dl class="det">${linhas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="msg">${l.msg}</p>`);
+}
+
+/* ---------- Controles ---------- */
 $('sim').addEventListener('change', e => {
   const id = e.target.dataset.sim;
   if (id && e.target.value) { evento(id, e.target.value); e.target.value = ''; }
@@ -218,52 +268,201 @@ $('speed').onchange = e => speed = +e.target.value;
 $('rnd').onclick = sortear;
 $('openRep').onclick = abrirRel;
 $('repDay').onchange = renderRep;
-$('csv').onclick = baixarCsv;
+$('csv').onclick = () => baixarCsv(false);
 $('print').onclick = () => window.print();
 $('close').onclick = () => $('rep').close();
 
-
-const W = {al: $('winAl'), ev: $('winEv')};
-let zTop = 10, unread = 0;
-const tb = k => document.querySelector(`[data-tb="${k}"]`);
-function foco(k) {
-  Object.keys(W).forEach(j => { W[j].classList.toggle('active', j === k); tb(j).classList.toggle('act', j === k); });
-  W[k].style.zIndex = ++zTop;
-  if (k === 'al') { unread = 0; $('badge').hidden = true; }
+/* ---------- Janela do simulador de eventos ---------- */
+const winEv = $('winEv');
+let zTop = 10;
+function evAbrir(on = winEv.classList.contains('closed')) {
+  winEv.classList.toggle('closed', !on);
+  $('openEv').setAttribute('aria-pressed', on);
+  if (on) winEv.style.zIndex = ++zTop;
 }
-function abrir(k) { W[k].classList.remove('mini', 'closed'); tb(k).classList.add('on'); foco(k); }
-function minimizar(k) { W[k].classList.add('mini'); W[k].classList.remove('active'); tb(k).classList.remove('act'); }
-function fechar(k) { minimizar(k); W[k].classList.add('closed'); tb(k).classList.remove('on'); }
-Object.entries(W).forEach(([k, w]) => {
-  const bar = w.querySelector('.titlebar');
-  w.addEventListener('pointerdown', () => foco(k));
-  w.querySelector('[data-w=min]').onclick = () => minimizar(k);
-  w.querySelector('[data-w=max]').onclick = () => w.classList.toggle('max');
-  w.querySelector('[data-w=close]').onclick = () => fechar(k);
-  bar.addEventListener('dblclick', e => { if (!e.target.closest('button')) w.classList.toggle('max'); });
+winEv.addEventListener('pointerdown', () => winEv.style.zIndex = ++zTop);
+winEv.querySelector('[data-w=min]').onclick = () => evAbrir(false);
+winEv.querySelector('[data-w=max]').onclick = () => winEv.classList.toggle('max');
+winEv.querySelector('[data-w=close]').onclick = () => evAbrir(false);
+$('openEv').onclick = () => evAbrir();
+{
+  const bar = winEv.querySelector('.titlebar');
+  bar.addEventListener('dblclick', e => { if (!e.target.closest('button')) winEv.classList.toggle('max'); });
   bar.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || w.classList.contains('max')) return;
-    const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    if (e.target.closest('button') || winEv.classList.contains('max')) return;
+    const r = winEv.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
     const mv = ev => {
-      w.style.left = Math.max(0, Math.min(innerWidth - 90, ev.clientX - dx)) + 'px';
-      w.style.top = Math.max(0, Math.min(innerHeight - 80, ev.clientY - dy)) + 'px';
-      w.style.right = w.style.bottom = 'auto';
+      winEv.style.left = Math.max(0, Math.min(innerWidth - 90, ev.clientX - dx)) + 'px';
+      winEv.style.top = Math.max(0, Math.min(innerHeight - 80, ev.clientY - dy)) + 'px';
+      winEv.style.right = winEv.style.bottom = 'auto';
     };
     const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   });
-});
-document.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => {
-  const k = b.dataset.tb, w = W[k];
-  if (w.classList.contains('mini') || w.classList.contains('closed')) abrir(k);
-  else if (w.classList.contains('active')) minimizar(k); else foco(k);
-});
-$('clearAl').onclick = () => { log.length = 0; $('alerts').innerHTML = ''; $('alCount').textContent = '0 alertas'; };
-tb('al').classList.add('on'); tb('ev').classList.add('on'); foco('al');
+}
 
+/* ---------- Utilitários de interface ---------- */
+const esc = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
 
+// "…" no rodapé das listas que ainda têm conteúdo para rolar
+const more = s => { if (s) s.parentElement.classList.toggle('more', s.scrollHeight - s.clientHeight - s.scrollTop > 4); };
+document.querySelectorAll('.scroll').forEach(s => s.addEventListener('scroll', () => more(s)));
+addEventListener('resize', () => document.querySelectorAll('.scroll').forEach(more));
+
+let toastT;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200);
+}
+const semPerm = acao => toast(`🔒 Você não tem permissão para ${acao}.`);
+
+const md = $('md');
+function modal(titulo, corpo, botoes = [], op = {}) {
+  $('mdT').textContent = titulo;
+  $('mdB').innerHTML = corpo;
+  md.classList.toggle('largo', !!op.largo);
+  const f = $('mdF'); f.innerHTML = '';
+  botoes.forEach(b => {
+    const e = document.createElement('button');
+    e.type = 'button'; e.textContent = b.txt; e.className = b.cls || '';
+    e.onclick = () => { if (b.fn && b.fn() === false) return; md.close(); };
+    f.append(e);
+  });
+  const x = document.createElement('button');
+  x.type = 'button'; x.textContent = op.fechar || 'Fechar'; x.className = botoes.length ? '' : 'main';
+  x.onclick = () => md.close();
+  f.append(x);
+  md.showModal();
+}
+$('mdX').onclick = () => md.close();
+[md, $('rep')].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+/* ---------- Imóveis, usuários e telas ---------- */
+const IMOVEIS = [
+  {tipo: 'Hotel',  quarto: '204',  cep: '88062-990', end: 'Rua das Dunas Douradas, 412 – Lagoa da Conceição, Florianópolis - SC, CEP 88062-990'},
+  {tipo: 'AirBNB', quarto: '101',  cep: '88063-991', end: 'Servidão do Pescador Antigo, 88 – Campeche, Florianópolis - SC, CEP 88063-991'},
+  {tipo: 'Hotel',  quarto: '1204', cep: '88015-992', end: 'Avenida Beira-Mar Norte, 9999, Apto 1204 – Centro, Florianópolis - SC, CEP 88015-992'}
+];
+const ROLES = {
+  adm: {nome: 'Administrador', desc: 'Acesso total ao sistema', ico: 'crown'},
+  op:  {nome: 'Operador',      desc: 'Visualizar relatórios, gerenciar alertas', ico: 'user'},
+  vis: {nome: 'Visualizador',  desc: 'Apenas visualização', ico: 'eye'}
+};
+const users = [{id: 1, nome: 'admin', papel: 'adm'}, {id: 2, nome: 'usuário1', papel: 'op'}, {id: 3, nome: 'usuário2', papel: 'vis'}];
+let uid = 3, view = 'Home', selIdx = 0;
+
+const DOT = {ok: 'ok', warn: 'warn', off: 'off', broken: 'bad', stolen: 'bad'};
+// cor do imóvel monitorado = pior estado entre os sensores
+const dotImovel = () => {
+  const s = Object.values(known);
+  return s.some(x => x === 'broken' || x === 'stolen') ? 'bad' : s.some(x => x !== 'ok') ? 'warn' : 'ok';
+};
+const btn = (act, id, icone, rot) =>
+  `<button type="button" class="ib" data-act="${act}" data-id="${id}" aria-label="${rot}">${ic(icone)}</button>`;
+
+function viewPerm() {
+  $('permRows').innerHTML = users.map(u => {
+    const r = ROLES[u.papel];
+    return `<div class="row g-perm"><i class="dot ok"></i>
+      <div class="who"><span class="av">${ic('user')}</span><span><b>${esc(u.nome)}</b><small>${r.nome}</small></span></div>
+      <div><span class="role ${u.papel}">${ic(r.ico)}${r.nome}</span></div>
+      <div class="mut">${r.desc}</div>
+      <div class="acts">${btn('perm-edit', u.id, 'pencil', 'Editar ' + esc(u.nome))}${btn('perm-del', u.id, 'trash', 'Remover ' + esc(u.nome))}</div></div>`;
+  }).join('');
+}
+
+function viewImov() {
+  $('imovRows').innerHTML = IMOVEIS.map((p, i) => `<div class="row g-imov"><i class="dot ${i === 0 ? dotImovel() : 'ok'}"></i>
+    <div class="who"><span class="big">${ic(p.tipo === 'AirBNB' ? 'house' : 'hotel')}</span><b>${p.tipo}</b></div>
+    <div class="mut">${p.end}</div>
+    <div class="acts">${btn('imov-edit', i, 'pencil', 'Editar imóvel')}${btn('imov-del', i, 'trash', 'Apagar imóvel')}</div></div>`).join('');
+}
+
+function viewEle() {
+  const p = IMOVEIS[selIdx];
+  $('eleTipo').textContent = p.tipo;
+  $('eleEnd').textContent = p.end;
+  $('eleRows').innerHTML = APPS.map((a, k) => `<div class="row g-ele"><i class="dot ${selIdx === 0 ? DOT[known[a.id]] : 'ok'}"></i>
+    <div class="who"><span class="big">${ic('plug')}</span><b>Sensor ${k + 1}</b></div>
+    <div>${a.nome}</div><div>${p.quarto}</div>
+    <div class="acts">${btn('ele-edit', a.id, 'pencil', 'Editar eletrodoméstico')}${btn('ele-del', a.id, 'trash', 'Apagar eletrodoméstico')}</div></div>`).join('');
+  more($('eleRows'));
+}
+
+function refresh() { if (view === 'Imov') viewImov(); else if (view === 'Ele') viewEle(); }
+
+function go(v, i) {
+  if (i !== undefined) selIdx = i;
+  view = v;
+  ['Home', 'Perm', 'Imov', 'Ele'].forEach(n => $('v' + n).hidden = n !== v);
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.go === (v === 'Ele' ? 'Imov' : v)));
+  $('cep').textContent = 'CEP ' + IMOVEIS[selIdx].cep;
+  if (v === 'Perm') viewPerm(); else if (v === 'Imov') viewImov(); else if (v === 'Ele') viewEle();
+  $('main').scrollTop = 0;
+}
+
+/* usuários: adicionar, editar e remover (permitido) */
+function formUser(u) {
+  const novo = !u;
+  modal(novo ? 'Adicionar usuário' : 'Editar usuário', `<div class="form">
+    <label>Nome de usuário<input id="fNome" maxlength="24" autocomplete="off" value="${novo ? '' : esc(u.nome)}"></label>
+    <label>Função<select id="fPapel">${Object.entries(ROLES).map(([k, r]) =>
+      `<option value="${k}"${!novo && u.papel === k ? ' selected' : ''}>${r.nome}</option>`).join('')}</select></label>
+    <p class="err" id="fErr"></p></div>`,
+    [{txt: 'Salvar', cls: 'main', fn: () => salvarUser(u)}], {fechar: 'Cancelar'});
+  $('fNome').onkeydown = e => { if (e.key === 'Enter') document.querySelector('#mdF .main').click(); };
+  $('fNome').focus();
+}
+function salvarUser(u) {
+  const nome = $('fNome').value.trim(), papel = $('fPapel').value, err = $('fErr');
+  if (!nome) { err.textContent = 'Informe o nome do usuário.'; return false; }
+  if (users.some(x => x !== u && x.nome.toLowerCase() === nome.toLowerCase())) { err.textContent = 'Já existe um usuário com esse nome.'; return false; }
+  if (u) {
+    if (u.papel === 'adm' && papel !== 'adm' && users.filter(x => x.papel === 'adm').length === 1) {
+      err.textContent = 'O sistema precisa de ao menos um administrador.'; return false;
+    }
+    u.nome = nome; u.papel = papel;
+  } else users.push({id: ++uid, nome, papel});
+  viewPerm();
+}
+function removerUser(u) {
+  if (!u) return;
+  if (u.papel === 'adm' && users.filter(x => x.papel === 'adm').length === 1) return toast('O sistema precisa de ao menos um administrador.');
+  modal('Remover usuário', `<p>Remover <b>${esc(u.nome)}</b> do sistema?</p>`,
+    [{txt: 'Remover', cls: 'danger', fn: () => { users.splice(users.indexOf(u), 1); viewPerm(); }}], {fechar: 'Cancelar'});
+}
+
+const ACT = {
+  'perm-add':  () => formUser(),
+  'perm-edit': d => formUser(users.find(u => u.id === +d.id)),
+  'perm-del':  d => removerUser(users.find(u => u.id === +d.id)),
+  'imov-add':  () => semPerm('adicionar imóveis'),
+  'imov-del':  () => semPerm('apagar imóveis'),
+  'imov-edit': d => go('Ele', +d.id),
+  'ele-add':   () => semPerm('adicionar eletrodomésticos'),
+  'ele-edit':  () => semPerm('editar eletrodomésticos'),
+  'ele-del':   () => semPerm('apagar eletrodomésticos'),
+  'csv-all':   () => baixarCsv(true)
+};
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-al]');
+  if (a) { const l = log.find(x => x.id === +a.dataset.al); if (l) alertaDetalhe(l); return; }
+  const r = e.target.closest('[data-rp]');
+  if (r) { const x = reports.find(y => y.id === +r.dataset.rp); if (x) relDetalhe(x); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) return go(g.dataset.go);
+  const c = e.target.closest('[data-act]');
+  if (c && ACT[c.dataset.act]) ACT[c.dataset.act](c.dataset);
+});
+$('clearAl').onclick = () => { log.length = 0; drawAlerts(); };
+drawAlerts(); drawReports(); go('Home');
+
+/* ---------- Céu: hora do dia, clima, sol, lua e raios de luz ---------- */
 const NS = 'http://www.w3.org/2000/svg';
-const GL = {x: 287, y: 32, w: 106, h: 86};   
+const GL = {x: 287, y: 32, w: 106, h: 86};   // vidraça da janela (coordenadas do SVG)
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -271,7 +470,7 @@ const mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const rgb = c => `rgb(${c.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
 const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-
+// interpola uma tabela [[hora, valor], ...] (valor numérico ou lista de cores)
 function curva(T, h) {
   for (let i = 1; i < T.length; i++) if (h <= T[i][0]) {
     const [h0, a] = T[i - 1], [h1, b] = T[i], k = (h - h0) / (h1 - h0);
@@ -280,29 +479,29 @@ function curva(T, h) {
   return T[T.length - 1][1];
 }
 
-
+// 4 cores por horário: topo, alto, meio, horizonte
 const PAL = {
   noite: ['#04071c', '#080e2e', '#101845', '#1a2352'],
-  alvor: ['#0f0b34', '#241a58', '#4a2c78', '#74408a'],   
-  nasce: ['#2a2872', '#6b4592', '#d8687c', '#ff9f58'],   
-  manha: ['#4767b8', '#8a8ec6', '#f2b184', '#ffcf8c'],   
-  azul1: ['#4a8ad6', '#7fb2e4', '#c3d4e6', '#ffe3b0'],   
-  dia:   ['#3d84d6', '#68acea', '#9bd0f3', '#cfeaf8'],   
+  alvor: ['#0f0b34', '#241a58', '#4a2c78', '#74408a'],   // 5:00 roxo escuro
+  nasce: ['#2a2872', '#6b4592', '#d8687c', '#ff9f58'],   // 5:30 laranja chegando
+  manha: ['#4767b8', '#8a8ec6', '#f2b184', '#ffcf8c'],   // 6:00 laranja → azul
+  azul1: ['#4a8ad6', '#7fb2e4', '#c3d4e6', '#ffe3b0'],   // 6:30
+  dia:   ['#3d84d6', '#68acea', '#9bd0f3', '#cfeaf8'],   // 7:00 – 17:00
   tarde: ['#3d82d2', '#67a8e4', '#a4d0ee', '#dbe9ea'],
-  dour:  ['#4a7ccb', '#86a8d8', '#eab793', '#ffd699'],   
-  laran: ['#4659ae', '#a07ba9', '#ff9a62', '#ffc878'],   
-  rosa:  ['#383a88', '#8a4a98', '#e8607c', '#ff8a5a'],   
-  roxo:  ['#1e1d58', '#4a2a7a', '#a8447e', '#e0607a'],   
-  anoit: ['#0f1240', '#241a5a', '#4a2a6e', '#7a3a7e']    
+  dour:  ['#4a7ccb', '#86a8d8', '#eab793', '#ffd699'],   // 17:30
+  laran: ['#4659ae', '#a07ba9', '#ff9a62', '#ffc878'],   // 18:00 azul → laranja
+  rosa:  ['#383a88', '#8a4a98', '#e8607c', '#ff8a5a'],   // 18:30 rosado
+  roxo:  ['#1e1d58', '#4a2a7a', '#a8447e', '#e0607a'],   // 19:00
+  anoit: ['#0f1240', '#241a5a', '#4a2a6e', '#7a3a7e']    // 19:30
 };
 const SKY = [[0, 'noite'], [4, 'noite'], [5, 'alvor'], [5.5, 'nasce'], [6, 'manha'], [6.5, 'azul1'], [7, 'dia'],
   [17, 'tarde'], [17.5, 'dour'], [18, 'laran'], [18.5, 'rosa'], [19, 'roxo'], [19.5, 'anoit'], [20, 'noite'], [24, 'noite']]
   .map(([h, k]) => [h, PAL[k].map(hex)]);
-
+// quanta luz natural existe em cada hora (0 = noite, 1 = dia pleno)
 const LUZ = [[0, 0], [4, 0], [5, .12], [5.5, .3], [6, .55], [6.5, .8], [7, 1], [17, 1], [17.5, .85], [18, .6],
   [18.5, .38], [19, .18], [19.5, .07], [20, 0], [24, 0]];
 
-
+/* clima */
 const CLIMAS = {
   limpo:      {nome: 'Céu limpo',            icone: '☀️', nuvens: .04, chuva: 0},
   parcial:    {nome: 'Parcialmente nublado', icone: '🌤️', nuvens: .45, chuva: 0},
@@ -310,7 +509,7 @@ const CLIMAS = {
   chuva:      {nome: 'Chuva',                icone: '🌧️', nuvens: 1,   chuva: .7},
   tempestade: {nome: 'Tempestade',           icone: '⛈️', nuvens: 1,   chuva: 1}
 };
-const PROX = { 
+const PROX = { // chance relativa do próximo clima
   limpo:      {parcial: 6, nublado: 2, chuva: 1},
   parcial:    {limpo: 4, nublado: 4, chuva: 2},
   nublado:    {parcial: 3.5, limpo: 1.5, chuva: 4, tempestade: 1},
@@ -338,7 +537,7 @@ $('climaSel').onchange = e => {
   if (clima.manual) clima.estado = v; else clima.fim = t + 60;
 };
 
-
+/* nuvens: y, escala, velocidade relativa, cobertura mínima para aparecer, posição inicial */
 const NUV = [
   {y: 44, s: 1.0, v: 1.0,  th: 0,   x: 20},  {y: 62, s: 1.3, v: .7,  th: .12, x: 110},
   {y: 38, s: .8,  v: 1.3,  th: .25, x: 170}, {y: 78, s: 1.5, v: .55, th: .35, x: 60},
@@ -346,10 +545,10 @@ const NUV = [
   {y: 40, s: 2.1, v: .9,   th: .74, x: 0},   {y: 86, s: 2.4, v: .5,  th: .82, x: 90},
   {y: 56, s: 2.6, v: .75,  th: .9,  x: 150}
 ].map(c => ({...c, pos: 0}));
-const NUV_P = GL.w + 140;   
+const NUV_P = GL.w + 140;   // largura do ciclo de uma nuvem
 const BEAMS = 9;
 
-const S = {};   
+const S = {};   // referências dos elementos do céu
 let skyT = t;
 
 function skyline(seed, minW, maxW, minH, maxH, wins) {
@@ -366,7 +565,7 @@ function skyline(seed, minW, maxW, minH, maxH, wins) {
   return {d, w};
 }
 
-
+// camada de chuva que se repete a cada "period" px na vertical (loop sem emenda)
 function camadaChuva(period, seed, per) {
   const r = rng(seed), dx = 4 / 22 * period, rows = Math.ceil((GL.h + 2 * period) / period) + 1;
   const xs = Array.from({length: per}, () => GL.x + r() * (GL.w + dx * rows));
@@ -379,7 +578,7 @@ function camadaChuva(period, seed, per) {
 
 function skyInit() {
   const svg = $('scene');
-  svg.querySelector('polygon[fill="url(#gShaft)"]').remove();   
+  svg.querySelector('polygon[fill="url(#gShaft)"]').remove();   // feixe antigo, que ficava embaixo da janela
   const vidro = svg.querySelector('rect[fill="url(#gSky)"]');
   const mk = (tag, html, attrs = {}) => {
     const e = document.createElementNS(NS, tag);
@@ -431,7 +630,7 @@ function skyInit() {
     {'clip-path': 'url(#skyClip)'});
   vidro.after(ceu);
 
-  
+  // god rays e clarão do relâmpago ficam por cima de tudo (iluminam cama e móveis)
   const rr = rng(31);
   let feixes = '';
   for (let i = 0; i < BEAMS; i++)
@@ -454,7 +653,7 @@ function skyInit() {
   });
 }
 
-
+// relâmpago: clarão na janela, no quarto e um raio desenhado no céu
 function raio() {
   const x = GL.x + 15 + Math.random() * (GL.w - 30);
   let d = `M${x.toFixed(1)} ${GL.y}`, px = x, py = GL.y;
@@ -472,14 +671,14 @@ function sky() {
   const cl = clima.n, rn = clima.r;
   const luz = curva(LUZ, h);
 
-  
+  // cores do céu: paleta da hora, acinzentada e escurecida pelo clima
   const cores = curva(SKY, h).map(c => {
     const l = .3 * c[0] + .59 * c[1] + .11 * c[2];
     return mixc(c, [l * .9 + 14, l * .93 + 17, l + 22], clamp(cl * .75 + rn * .1)).map(v => v * (1 - .2 * cl - .22 * rn));
   });
   S.sky.forEach((s, i) => s.setAttribute('stop-color', rgb(cores[i])));
 
-  
+  // sol: nasce à esquerda às 5:30, passa pelo topo ao meio-dia e se põe à direita às 18:30
   const ts = (h - 5.5) / 13, es = clamp(Math.sin(Math.PI * clamp(ts)));
   const sx = 296 + ts * 88, sy = 110 - Math.sin(Math.PI * ts) * 66;
   const sunOn = ts > -.12 && ts < 1.12;
@@ -495,7 +694,7 @@ function sky() {
     S.sunGl.style.opacity = (1 - cl * .5) * (1 - rn * .6);
   }
 
-  
+  // lua: nasce 18:30, se põe 5:30; fase muda a cada dia simulado (ciclo de 8 dias)
   const hm = (h - 18.5 + 24) % 24, tm = hm / 11, moonOn = tm <= 1.12;
   const em = clamp(Math.sin(Math.PI * clamp(tm)));
   S.moon.style.display = moonOn ? '' : 'none';
@@ -507,10 +706,10 @@ function sky() {
     S.moon.style.opacity = (1 - clamp(luz * 1.3, 0, .85)) * (1 - clamp((cl - .2) * 1.4));
   }
 
-  
+  // estrelas
   S.stars.setAttribute('opacity', (clamp((.5 - luz) / .45) * (1 - clamp(cl * 1.1)) * (1 - rn)).toFixed(2));
 
-  
+  // nuvens: cor segue a luz do horizonte; aparecem conforme a cobertura
   const claras = mixc(cores[3], [255, 255, 255], .12 + .5 * luz);
   const c1 = mixc(claras, [105, 113, 132], clamp(cl * .5)).map(v => v * (1 - .22 * rn));
   S.clouds.style.setProperty('--c1', rgb(c1));
@@ -527,19 +726,19 @@ function sky() {
     }
   });
 
-  
+  // cidade
   S.far.setAttribute('fill', rgb(mixc(cores[2], [18, 16, 44], .35 + .45 * (1 - luz))));
   S.near.setAttribute('fill', rgb(mixc(cores[1], [8, 8, 22], .72 + .2 * (1 - luz))));
   S.hazeStops.forEach(s => s.setAttribute('stop-color', rgb(cores[3])));
   S.wins.setAttribute('opacity', (clamp((.55 - luz) / .45) * .95).toFixed(2));
 
-  
+  // chuva
   const ro = clamp(rn * 1.4);
   S.rain.style.display = ro < .02 ? 'none' : '';
   S.rain.setAttribute('opacity', (ro * .75).toFixed(2));
   S.rainB.style.display = rn < .45 ? 'none' : '';
 
-  
+  // god rays: saem da janela na direção oposta à do sol (ou da lua, bem fraquinhos)
   const cobertura = 1 - clamp((cl - .3) / .55);
   const solI = clamp(es * 3.2) * cobertura * (1 - rn);
   const luaI = .3 * clamp(em * 3) * cobertura * (1 - rn) * (1 - clamp(luz * 1.5));
@@ -551,7 +750,7 @@ function sky() {
     const fx = useSol ? sx : 296 + tm * 88, ee = useSol ? es : .55;
     const cor = useSol ? mixc([255, 150, 80], [255, 244, 205], clamp(es * 2)) : [175, 200, 255];
     S.rayStops.forEach(s => s.setAttribute('stop-color', rgb(cor)));
-    const s0 = clamp((340 - fx) / 53, -1.4, 1.4) * (1.2 - .5 * ee);   
+    const s0 = clamp((340 - fx) / 53, -1.4, 1.4) * (1.2 - .5 * ee);   // quanto o feixe anda de lado a cada px que desce
     S.beams.forEach((b, i) => {
       const xi = GL.x + 8 + i * (GL.w - 16) / (BEAMS - 1), si = s0 + (xi - 340) * .0032, f = +b.dataset.w;
       const xs = xi + si * (GL.y - 120), xe = xi + si * 204, w0 = .9 * f, w1 = 5.5 * f;
@@ -559,7 +758,7 @@ function sky() {
     });
   }
 
-  
+  // luz do quarto acompanha o céu (e fica mais sombria com nuvens e chuva)
   $('scene').style.setProperty('--dk', clamp(1 - luz * (1 - .35 * cl - .2 * rn)).toFixed(3));
 
   const icone = clima.estado === 'limpo' && luz < .1 ? '🌙' : CLIMAS[clima.estado].icone;
@@ -569,7 +768,7 @@ function sky() {
 
 skyInit();
 
-
+/* ---------- Loop principal ---------- */
 setInterval(() => {
   if (paused) return;
   const dt = .6 * speed;
@@ -578,17 +777,17 @@ setInterval(() => {
   climaTick(dt);
   if (Math.random() < dt * EVENTS_PER_DAY / 1440) sortear();
   if (Math.floor(t / POLL_MIN) > Math.floor(antes / POLL_MIN)) poll();
-  const d = dia(t);
-  if (d > lastDay) { fechamento(lastDay); lastDay = d; }
+  // relatório por hora; à meia-noite sai o diário
+  for (let h = Math.floor(antes / 60) + 1; h <= Math.floor(t / 60); h++)
+    h % 24 === 0 ? addReport('dia', (h - 24) * 60, h * 60, h * 60) : addReport('hora', (h - 1) * 60, h * 60, h * 60);
   clock();
 }, TICK_MS);
 
 paintScene();
 poll();
 clock();
-feed('info', 'Monitoramento iniciado', `${APPS.length} sensores conectados. Leitura a cada ${POLL_MIN} minutos simulados.`, '');
 
-
+/* ---------- Cortina ---------- */
 function cortina(fechar) {
   const s = fechar ?? !$('scene').classList.contains('shut');
   $('scene').classList.toggle('shut', s);
